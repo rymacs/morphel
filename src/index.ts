@@ -1,5 +1,4 @@
-import { Morphel } from './morphel';
-import { MorphOptions } from './morphel';
+import { Morphel, type MorphOptions } from './morphel.ts';
 
 export { Morphel };
 

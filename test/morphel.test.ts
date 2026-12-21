@@ -1,4 +1,4 @@
-import { Morphel } from '../src';
+import { Morphel } from '../src/index.ts';
 
 describe('index', () => {
   let container: Element;
@@ -30,5 +30,21 @@ describe('index', () => {
     morphel.restore();
 
     expect(container.querySelector('.foo')?.innerHTML).toStrictEqual('bar');
+  });
+
+  it('exposes the element as el', () => {
+    const element = container.querySelector('.foo')!;
+
+    expect(new Morphel(element).el).toBe(element);
+  });
+
+  it('restores nothing once the original html is cleared', () => {
+    const morphel = new Morphel(container.querySelector('.foo')!);
+
+    morphel.morph(`<p class="foo">baz</p>`);
+    morphel.originalHTML = '';
+    morphel.restore();
+
+    expect(container.querySelector('.foo')?.innerHTML).toStrictEqual('baz');
   });
 });

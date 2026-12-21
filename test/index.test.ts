@@ -1,4 +1,4 @@
-import morphel from '../src';
+import morphel from '../src/index.ts';
 
 describe('index', () => {
   let container: Element;

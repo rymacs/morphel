@@ -2,38 +2,66 @@
   "name": "morphel",
   "version": "0.2.2",
   "description": "An addition to morphdom for restoring elements to original state",
+  "homepage": "https://github.com/rymacs/morphel#readme",
+  "bugs": "https://github.com/rymacs/morphel/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rymacs/morphel.git"
+  },
   "author": "Ryan Macdonald <hi@ryanmacdonald.ca>",
-  "repository": "git@github.com:rymacs/morphel.git",
   "license": "MIT",
-  "main": "dist/index.js",
-  "module": "dist/morphel.esm.js",
-  "typings": "dist/index.d.ts",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "module-sync": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "module": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "analyze": "size-limit --why",
-    "build": "tsdx build",
-    "lint": "tsdx lint",
-    "prepare": "tsdx build",
-    "size": "size-limit",
-    "start": "tsdx watch",
-    "test": "jest"
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc",
+    "size": "size-limit"
   },
   "dependencies": {
     "morphdom": "^2"
   },
   "devDependencies": {
-    "@size-limit/preset-small-lib": "^8.2.4",
-    "@types/jest": "^29.5.1",
-    "jest": "^29.5.0",
-    "jest-environment-jsdom": "^29.5.0",
-    "size-limit": "^8.2.4",
-    "ts-jest": "^29.1.0",
-    "tsdx": "^0.14.1",
-    "tslib": "^2.5.2",
-    "typescript": "^5.0.4"
+    "@size-limit/preset-small-lib": "14.3.0",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "size-limit": "14.3.0",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
   },
   "prettier": {
     "printWidth": 80,
@@ -43,12 +71,18 @@
   },
   "size-limit": [
     {
-      "path": "dist/morphel.cjs.production.min.js",
-      "limit": "10 KB"
+      "name": "ESM",
+      "path": "dist/index.js",
+      "limit": "10 kB"
     },
     {
-      "path": "dist/morphel.esm.js",
-      "limit": "10 KB"
+      "name": "CommonJS",
+      "path": "dist/index.cjs",
+      "limit": "10 kB"
     }
-  ]
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }
