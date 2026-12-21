@@ -8,12 +8,12 @@ export interface Snapshot {
 }
 
 /** What a user changes in a form field, which no attribute or child shows. */
-const FIELDS: Partial<Record<string, readonly string[]>> = {
-  input: ['value', 'checked'],
-  textarea: ['value'],
-  option: ['selected'],
-  select: ['selectedIndex'],
-};
+const FIELDS = new Map<string, readonly string[]>([
+  ['input', ['value', 'checked']],
+  ['textarea', ['value']],
+  ['option', ['selected']],
+  ['select', ['selectedIndex']],
+]);
 
 /** Attributes that make an element load something. */
 const LOADING = new Set(['src', 'srcdoc', 'srcset', 'href', 'data']);
@@ -55,7 +55,7 @@ function copyAttribute(attribute: Attr): Attr {
 }
 
 function readFields(element: Element): Snapshot['fields'] {
-  const names = FIELDS[element.localName] ?? [];
+  const names = FIELDS.get(element.localName) ?? [];
   return names
     .filter((name) => name !== 'value' || !isFileInput(element))
     .map((name) => [name, Reflect.get(element, name)] as const);

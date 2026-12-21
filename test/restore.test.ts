@@ -125,6 +125,16 @@ describe('restore()', () => {
   });
 });
 
+describe('restore() with names that clash with DOM members', () => {
+  it('restores an element named after an Object member', () => {
+    const element = mount('<div><constructor>1</constructor></div>');
+
+    new Morphel(element).morph('<div></div>').restore();
+
+    expect(element.innerHTML).toBe('<constructor>1</constructor>');
+  });
+});
+
 describe('restore() on an iframe', () => {
   /** The attributes `restore()` changes, in order. */
   function restoredAttributes(original: string, target: string) {
