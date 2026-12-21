@@ -1,41 +1,82 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+follows [Semantic Versioning](https://semver.org/).
 
-### [0.2.2](https://github.com/rymacs/morphel/compare/v0.2.1...v0.2.2) (2026-12-20)
+## [Unreleased]
 
-### Documentation
+### Breaking
 
-- point links at the `rymacs` GitHub account, which `macdonaldr93` was renamed to
+- `restore()` puts back the original nodes instead of rebuilding them from
+  saved HTML. Listeners and references keep working, and form fields go back to
+  what the user had typed or chosen instead of their HTML defaults.
+- `originalHTML` is gone, as restoring no longer uses it. Read
+  `element.outerHTML` before morphing if you need the markup.
+- `el` is the node now in the page, which is another one after a morph changes
+  the tag. Its type is `ChildNode`. `element` is still the original.
+- The package has an exports map, so files inside `dist` can't be imported by
+  path, and `src` is no longer published.
+- The build targets ES2022 instead of ES5, and requires Node 22.13 or later.
 
-### [0.2.1](https://github.com/rymacs/morphel/compare/v0.2.0...v0.2.1) (2023-05-26)
+### Added
 
-### Bug Fixes
+- The `MorphOptions` type is exported, and has morphdom's `addChild` and
+  `skipFromChildren`.
 
-- remove type declaration from import ([24070dd](https://github.com/rymacs/morphel/commit/24070ddbd0d1f072ecb1dccee2e0ccfb9101c63b))
+### Fixed
 
-## [0.2.0](https://github.com/rymacs/morphel/compare/v0.1.4...v0.2.0) (2023-05-25)
+- `restore()` works after a morph changes the element's tag. It used to do
+  nothing.
+- Children restored inside an SVG element are SVG elements again, so they draw.
+- `import morphel from 'morphel'` gives the function in Node's ES modules, not
+  an object holding it.
+- Restoring `<body>` could remove it from the page with morphdom older than
+  2.7.8, which is now the oldest version allowed.
 
-### ⚠ BREAKING CHANGES
+## [0.2.2] - 2026-12-20
 
-- Change `import Morphel from 'morphel';` to `import {Morphel} from 'morphel';`
+### Changed
 
-### Features
+- Links point at the `rymacs` GitHub account, which `macdonaldr93` was
+  renamed to.
 
-- add morphel function that matches morphdom ([5ccd170](https://github.com/rymacs/morphel/commit/5ccd1706932de44e5f278a0814fbdda719a27804))
+## [0.2.1] - 2023-05-26
 
-### [0.1.4](https://github.com/rymacs/morphel/compare/v0.1.3...v0.1.4) (2023-05-25)
+### Fixed
 
-### [0.1.3](https://github.com/rymacs/morphel/compare/v0.1.1...v0.1.3) (2023-05-25)
+- The source no longer uses a type-only import.
 
-### Bug Fixes
+## [0.2.0] - 2023-05-25
 
-- **morphel:** include dist folder ([ddb0253](https://github.com/rymacs/morphel/commit/ddb025384b711d7559445a9bffe86ca0d4dc4fc5))
+### Breaking
 
-### [0.1.2](https://github.com/rymacs/morphel/compare/v0.1.1...v0.1.2) (2023-05-25)
+- The `Morphel` class is a named export: change `import Morphel from 'morphel'`
+  to `import { Morphel } from 'morphel'`.
 
-### Bug Fixes
+### Added
 
-- **morphel:** include dist folder ([ddb0253](https://github.com/rymacs/morphel/commit/ddb025384b711d7559445a9bffe86ca0d4dc4fc5))
+- `morphel()`, a function that takes the same arguments as morphdom.
 
-### 0.1.1 (2023-05-25)
+## [0.1.4] - 2023-05-25
+
+### Changed
+
+- The README has a badge for the build.
+
+## [0.1.3] - 2023-05-25
+
+### Fixed
+
+- The package includes the `dist` folder.
+
+## 0.1.1 - 2023-05-25
+
+First version.
+
+[Unreleased]: https://github.com/rymacs/morphel/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/rymacs/morphel/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/rymacs/morphel/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/rymacs/morphel/compare/v0.1.4...v0.2.0
+[0.1.4]: https://github.com/rymacs/morphel/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/rymacs/morphel/compare/v0.1.1...v0.1.3
