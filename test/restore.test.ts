@@ -335,6 +335,26 @@ describe('restore() on an element that loads something', () => {
     }
   );
 
+  it("doesn't load a frame again when only other attributes changed", () => {
+    const frame = '<iframe sandbox="a" src="about:blank#a"';
+
+    expect(
+      restoredAttributes(
+        `${frame} class="a"></iframe>`,
+        `${frame} class="b"></iframe>`
+      )
+    ).toEqual(['class']);
+  });
+
+  it('leaves the content of a meta alone when only its name changed', () => {
+    expect(
+      restoredAttributes(
+        '<meta name="a" content="c">',
+        '<meta name="b" content="c">'
+      )
+    ).toEqual(['name']);
+  });
+
   it('never pairs a refresh with the content of another meta', () => {
     const text = '<meta name="description" content="0;url=/a">';
     const refresh = '<meta http-equiv="refresh" content="600">';

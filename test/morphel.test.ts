@@ -152,6 +152,15 @@ describe('Morphel', () => {
     expect(parent?.firstChild).toBe(element);
   });
 
+  it('ignores the space around a string of text', () => {
+    const element = mount('<p>1</p>');
+    const parent = element.parentElement;
+
+    new Morphel(element).morph('\n  2\n');
+
+    expect(parent?.innerHTML).toBe('2');
+  });
+
   it('leaves text used as the target where it is', () => {
     const element = mount('<p>1</p>bar');
     const parent = element.parentElement;
@@ -182,6 +191,7 @@ describe('Morphel', () => {
       ['the text when there is no element', '2', '2'],
       ['the comment when there is no element', '<!--2-->', '<!--2-->'],
       ['the first node that is not blank', ' <!--2-->3', '<!--2-->'],
+      ['a blank comment', '<!-- -->', '<!-- -->'],
       ['a table row', '<tr><td>2</td></tr>', '<tr><td>2</td></tr>'],
     ])('takes %s', (_name, html, expected) => {
       const element = mount('<p>1</p>');
