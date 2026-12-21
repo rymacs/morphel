@@ -17,18 +17,23 @@ follows [Semantic Versioning](https://semver.org/).
   the tag. Its type is `ChildNode`. `element` is still the original.
 - The package has an exports map, so files inside `dist` can't be imported by
   path, and `src` is no longer published.
+- An empty string, an empty fragment or a document as the target throws a
+  `TypeError` that says so. An empty string still empties `<body>`.
 - The build targets ES2022 instead of ES5, and requires Node 22.13 or later.
 
 ### Added
 
 - The `MorphOptions` type is exported, and has morphdom's `addChild` and
   `skipFromChildren`.
+- `morphel()` keeps the type of the element you pass in.
+- npm keywords and a clearer description, so the package is easier to find.
 
 ### Fixed
 
 - `restore()` works after a morph changes the element's tag. It used to do
   nothing.
-- Children restored inside an SVG element are SVG elements again, so they draw.
+- Restoring an element inside an SVG, such as a `<g>`, gives it SVG children
+  again, so they draw.
 - `import morphel from 'morphel'` gives the function in Node's ES modules, not
   an object holding it.
 - Restoring `<body>` could remove it from the page with morphdom older than

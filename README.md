@@ -5,11 +5,11 @@
 [![Node](https://img.shields.io/node/v/morphel)](https://nodejs.org/)
 [![License](https://img.shields.io/npm/l/morphel)](./LICENSE)
 
-An addition to morphdom for restoring elements to original state.
+Morph a DOM element with morphdom, then restore it to its original state.
 
 [morphdom](https://github.com/patrick-steele-idem/morphdom) changes an element
 to match some HTML or another element. morphel remembers the element first, so
-you can undo every change with one call. It's about 0.8 kB minified and
+you can undo every change with one call. It's about 1.1 kB minified and
 brotlied, plus 1.7 kB for morphdom.
 
 ```js
@@ -40,14 +40,16 @@ needs Node 22.13+ for tools and tests. With `require()`, the function is the
 `default` export: `const { default: morphel, Morphel } = require('morphel')`.
 
 You can import it on a server, but only morph where there is a `document`.
-morphdom looks for one when it loads, so in tests set up the DOM first.
+morphdom looks for one when it loads, so in tests without a browser, set the
+`document` and `HTMLElement` globals before you import morphel.
 
 ## Morphing
 
 `morphel(element, target, options)` remembers `element`, morphs it to match
 `target` and returns a `Morphel`. The target is a string of HTML or a node. A
 target node may lose its children to the element, so pass a copy if you need
-it again.
+it again. A target with nothing in it, such as an empty string, throws a
+`TypeError`.
 
 Use the `Morphel` class to remember an element now and morph it later, as many
 times as you like. `restore()` always goes back to how the element was when the
@@ -135,17 +137,23 @@ that are still in place aren't moved.
 
 It doesn't put back:
 
+- the element's place in the page, if something other than `morph()` moved,
+  removed or replaced it
+- radio buttons outside the element that a morph unticked
 - focus, text selection, scroll position or files picked in a file input
 - other properties set from JavaScript, or listeners you add or remove
 - changes inside a shadow root or a `<template>`
 
 A removed `<iframe>` loads again when it comes back.
 
+On a page that enforces Trusted Types, `restore()` throws if it has to put back
+an inline handler such as `onclick`, or a `srcdoc`.
+
 A `Morphel` keeps the original nodes in memory until you let go of it.
 
 ## Untrusted HTML
 
-`morph()` adds HTML to the page as it is, like `innerHTML`. Sanitize HTML you
+`morph()` adds HTML to the page as it is, so it can run code. Sanitize HTML you
 don't trust first. See the [security policy](./SECURITY.md).
 
 ## Credit
