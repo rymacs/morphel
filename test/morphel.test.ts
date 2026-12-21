@@ -107,6 +107,42 @@ describe('Morphel', () => {
     expect(parent.innerHTML).toBe('<p>1</p>');
   });
 
+  it.each([
+    ['an empty string', () => ''],
+    ['a blank string', () => ' \n '],
+    ['an empty fragment', () => document.createDocumentFragment()],
+    ['a document', () => new Document()],
+  ])('rejects %s and leaves the element alone', (_, target) => {
+    const element = mount('<p>1</p>');
+    const morphel = new Morphel(element);
+
+    expect(() => morphel.morph(target())).toThrow(
+      new TypeError('The target must be an element, text or a comment')
+    );
+    expect(morphel.restore().el).toBe(element);
+    expect(element.outerHTML).toBe('<p>1</p>');
+  });
+
+  it('takes the first element of a fragment', () => {
+    const element = mount('<p>1</p>');
+    const fragment = document
+      .createRange()
+      .createContextualFragment('<p>2</p>');
+
+    new Morphel(element).morph(fragment);
+
+    expect(element.outerHTML).toBe('<p>2</p>');
+  });
+
+  it('empties <body> with an empty string', () => {
+    document.body.innerHTML = '<p>1</p>';
+    const morphel = new Morphel(document.body).morph('');
+    expect(document.body.innerHTML).toBe('');
+
+    morphel.restore();
+    expect(document.body.innerHTML).toBe('<p>1</p>');
+  });
+
   it('stays on the element when morphed into itself', () => {
     const element = mount('<p>bar</p>');
 

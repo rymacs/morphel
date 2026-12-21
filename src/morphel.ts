@@ -7,6 +7,9 @@ import {
   type Snapshot,
 } from './snapshot.ts';
 
+const DOCUMENT = 9;
+const FRAGMENT = 11;
+
 /** The options `morph()` passes on to morphdom. */
 export interface MorphOptions {
   getNodeKey?: (node: Node) => unknown;
@@ -48,6 +51,9 @@ export class Morphel<T extends Element = Element> {
   }
 
   morph(toNode: string | Node, options?: MorphOptions): this {
+    if (!isTarget(toNode, this.el)) {
+      throw new TypeError('The target must be an element, text or a comment');
+    }
     // morphdom returns nothing when the target's isSameNode() skips the morph.
     const morphed = morphdom(this.el, toNode, options) as ChildNode | undefined;
     this.#current = morphed ?? this.el;
@@ -61,4 +67,16 @@ export class Morphel<T extends Element = Element> {
     restoreFields(this.#original);
     return this;
   }
+}
+
+/** Whether `toNode` holds a node that `fromNode` can turn into. */
+function isTarget(toNode: string | Node, fromNode: Node): boolean {
+  if (typeof toNode === 'string') {
+    // For these two, morphdom reads the string as a page, which can be empty.
+    return toNode.trim() !== '' || ['HTML', 'BODY'].includes(fromNode.nodeName);
+  }
+  if (toNode.nodeType === FRAGMENT) {
+    return (toNode as DocumentFragment).firstElementChild !== null;
+  }
+  return toNode.nodeType !== DOCUMENT;
 }
