@@ -1,5 +1,5 @@
 import morphdom from 'morphdom';
-import { call, read } from './dom.ts';
+import { call, nodeTypeOf, read } from './dom.ts';
 import {
   restoreFields,
   restoreNodes,
@@ -7,9 +7,9 @@ import {
   type Snapshot,
 } from './snapshot.ts';
 
+const ELEMENT = 1;
 const TEXT = 3;
 const COMMENT = 8;
-const DOCUMENT = 9;
 const FRAGMENT = 11;
 
 /** The options `morph()` passes on to morphdom. */
@@ -38,6 +38,9 @@ export class Morphel<T extends Element = Element> {
   #current: ChildNode;
 
   constructor(element: T) {
+    if (nodeTypeOf(element) !== ELEMENT) {
+      throw new TypeError('Only an element can be morphed');
+    }
     this.element = element;
     this.#current = element;
     this.#original = takeSnapshot(element);
@@ -84,13 +87,12 @@ function toTarget(
     template.innerHTML = toNode.trim();
     return firstNode(template.content);
   }
-  if (toNode.nodeType === FRAGMENT)
-    return firstNode(toNode as DocumentFragment);
-  if (toNode.nodeType === DOCUMENT) return undefined;
+  const type = nodeTypeOf(toNode);
+  if (type === FRAGMENT) return firstNode(toNode as DocumentFragment);
   // morphdom would move text or a comment into the page. It can be inside the
   // element, which then couldn't take its place back.
-  const isCopied = [TEXT, COMMENT].includes(toNode.nodeType);
-  return isCopied ? toNode.cloneNode() : toNode;
+  if (type === TEXT || type === COMMENT) return toNode.cloneNode();
+  return type === ELEMENT ? toNode : undefined;
 }
 
 /** The first element, or else the first node that isn't blank text. */

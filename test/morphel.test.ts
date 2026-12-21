@@ -116,6 +116,16 @@ describe('Morphel', () => {
       () => document.createRange().createContextualFragment(' \n '),
     ],
     ['a document', () => new Document()],
+    [
+      'a doctype',
+      () => document.implementation.createDocumentType('a', '', ''),
+    ],
+    ['an attribute', () => document.createAttribute('a')],
+    ['null', () => null as unknown as Node],
+    ['undefined', () => undefined as unknown as Node],
+    ['a number', () => 1 as unknown as Node],
+    ['an object', () => ({ nodeType: 1 }) as unknown as Node],
+    ['an array of nodes', () => [document.body] as unknown as Node],
   ])('rejects %s and leaves the element alone', (_, target) => {
     const element = mount('<p>1</p>');
     const morphel = new Morphel(element);
@@ -183,6 +193,27 @@ describe('Morphel', () => {
       morphel.restore();
       expect(parent?.innerHTML).toBe('<p>1</p>');
     });
+  });
+
+  it.each([
+    ['null', () => null],
+    ['a selector', () => '#cart'],
+    ['text', () => document.createTextNode('1')],
+    ['a document', () => document],
+    ['a fragment', () => document.createDocumentFragment()],
+  ])("can't remember %s", (_, value) => {
+    expect(() => new Morphel(value() as unknown as Element)).toThrow(
+      new TypeError('Only an element can be morphed')
+    );
+  });
+
+  it('morphs to a form with a field named nodeType', () => {
+    const target = mount('<form><input name="nodeType"></form>');
+    Object.defineProperty(target, 'nodeType', { value: target.firstChild });
+
+    const morphel = new Morphel(mount('<p>1</p>')).morph(target);
+
+    expect(morphel.el).toBe(target);
   });
 
   it.each(['<body>', '<html>'])('empties %s with an empty string', (tag) => {

@@ -48,8 +48,8 @@ morphdom looks for one when it loads, so in tests without a browser, set the
 `morphel(element, target, options)` remembers `element`, morphs it to match
 `target` and returns a `Morphel`. The target is a string of HTML or a node. A
 target node may lose its children to the element, so pass a copy if you need
-it again. A target with nothing in it, such as an empty string, throws a
-`TypeError`.
+it again. A target with nothing in it, such as an empty string, or that isn't a
+node throws a `TypeError`.
 
 A string or a fragment can hold several nodes. morphel uses the first element
 and ignores the rest, or the first text or comment if there is no element.

@@ -18,7 +18,9 @@ follows [Semantic Versioning](https://semver.org/).
 - The package has an exports map, so files inside `dist` can't be imported by
   path, and `src` is no longer published.
 - An empty string, an empty fragment or a document as the target throws a
-  `TypeError` that says so. An empty string still empties `<body>`.
+  `TypeError` that says so. So does anything that isn't a node, and
+  `new Morphel()` with anything but an element. An empty string still empties
+  `<body>`.
 - HTML that starts with text or a comment morphs the element to the first
   element after it, as a fragment already did, not to that text or comment.
 - The build targets ES2022 instead of ES5, and requires Node 22.13 or later.

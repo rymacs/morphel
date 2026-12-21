@@ -20,3 +20,9 @@ export function call<N extends Node, K extends keyof N>(
 ): void {
   Reflect.apply(read(node, name) as Method, node, args);
 }
+
+/** The `nodeType` of a DOM node, or nothing for any other value. */
+export function nodeTypeOf(value: unknown): number | undefined {
+  const isObject = typeof value === 'object' && value !== null;
+  return isObject ? read(value as Node, 'nodeType') : undefined;
+}
