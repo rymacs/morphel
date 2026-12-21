@@ -52,12 +52,15 @@
     "format": "prettier --write src test scripts .github \"*.{json,md,mjs,ts}\"",
     "typecheck": "tsc",
     "knip": "knip",
-    "size": "size-limit"
+    "size": "size-limit",
+    "check:package": "publint --pack npm && attw --pack . --profile node16",
+    "check": "npm run lint && npm run typecheck && npm run test:types && npm test -- --coverage && npm run test:dist && npm run check:package && npm run size"
   },
   "dependencies": {
     "morphdom": "^2.7.8"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
     "@eslint/js": "10.0.1",
     "@size-limit/preset-small-lib": "14.3.0",
     "@stylistic/eslint-plugin": "6.1.0",
@@ -73,6 +76,7 @@
     "jsdom": "31.3.0",
     "knip": "6.56.0",
     "prettier": "3.10.3",
+    "publint": "0.3.25",
     "size-limit": "14.3.0",
     "tsup": "9.0.0",
     "typescript": "6.0.3",
@@ -88,14 +92,24 @@
   },
   "size-limit": [
     {
-      "name": "ESM",
+      "name": "ESM, with morphdom",
       "path": "dist/index.js",
-      "limit": "10 kB"
+      "import": "*",
+      "limit": "2.55 kB"
     },
     {
-      "name": "CommonJS",
+      "name": "CommonJS, with morphdom",
       "path": "dist/index.cjs",
-      "limit": "10 kB"
+      "limit": "2.95 kB"
+    },
+    {
+      "name": "Without morphdom",
+      "path": "dist/index.js",
+      "import": "*",
+      "ignore": [
+        "morphdom"
+      ],
+      "limit": "780 B"
     }
   ],
   "publishConfig": {
