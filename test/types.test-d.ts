@@ -4,8 +4,10 @@ import morphel, { Morphel, type MorphOptions } from 'morphel';
 declare const div: HTMLDivElement;
 
 describe('morphel()', () => {
-  it('returns a Morphel', () => {
-    expectTypeOf(morphel(div, '<p></p>')).toEqualTypeOf<Morphel>();
+  it('returns a Morphel that keeps the type of the element', () => {
+    expectTypeOf(morphel(div, '<p></p>')).toEqualTypeOf<
+      Morphel<HTMLDivElement>
+    >();
   });
 
   it('takes markup or a node, and optional options', () => {
