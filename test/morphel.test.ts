@@ -51,4 +51,71 @@ describe('Morphel', () => {
     expect(document.body).toBe(body);
     expect(body.outerHTML).toBe('<body><p>bar</p></body>');
   });
+
+  describe('when the target has another tag', () => {
+    it('restores the original element in the page', () => {
+      const element = mount('<p>bar</p>');
+      const parent = element.parentElement;
+      const morphel = new Morphel(element).morph('<span>baz</span>');
+
+      expect(parent?.innerHTML).toBe('<span>baz</span>');
+      expect(morphel.el).toBe(parent?.firstChild);
+
+      morphel.restore();
+
+      expect(parent?.innerHTML).toBe('<p>bar</p>');
+      expect(parent?.firstChild).toBe(element);
+      expect(morphel.el).toBe(element);
+    });
+
+    it('morphs the replacement when morphed again', () => {
+      const element = mount('<p>bar</p>');
+      const parent = element.parentElement;
+      const morphel = new Morphel(element);
+
+      morphel.morph('<span>baz</span>').morph('<b>fuzz</b>');
+      expect(parent?.innerHTML).toBe('<b>fuzz</b>');
+
+      morphel.restore();
+      expect(parent?.innerHTML).toBe('<p>bar</p>');
+    });
+
+    it('restores an element that was morphed into text', () => {
+      const element = mount('<p>bar</p>');
+      const parent = element.parentElement;
+
+      const morphel = new Morphel(element).morph('baz');
+      expect(parent?.innerHTML).toBe('baz');
+
+      morphel.restore();
+      expect(parent?.innerHTML).toBe('<p>bar</p>');
+    });
+
+    it('restores an element outside the page', () => {
+      const element = document.createElement('p');
+      element.textContent = 'bar';
+
+      const morphel = new Morphel(element).morph('<span>baz</span>').restore();
+
+      expect(morphel.el).toBe(element);
+      expect(element.outerHTML).toBe('<p>bar</p>');
+    });
+  });
+
+  it('stays on the element when morphed into itself', () => {
+    const element = mount('<p>bar</p>');
+
+    expect(new Morphel(element).morph(element).el).toBe(element);
+  });
+
+  it('stays on the element when isSameNode() skips the morph', () => {
+    const element = mount('<p>bar</p>');
+    const target = mount('<p>baz</p>');
+    target.isSameNode = (other) => other === element;
+
+    const morphel = new Morphel(element).morph(target);
+
+    expect(morphel.el).toBe(element);
+    expect(element.textContent).toBe('bar');
+  });
 });

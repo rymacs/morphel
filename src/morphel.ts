@@ -19,29 +19,40 @@ export interface MorphOptions {
 }
 
 export class Morphel<T extends Element = Element> {
+  /** The original element, which `restore()` puts back. */
   readonly element: T;
 
   originalHTML?: string;
 
-  get el() {
-    return this.element;
-  }
+  #current: ChildNode;
 
   constructor(element: T) {
     this.element = element;
+    this.#current = element;
     this.originalHTML = element.outerHTML;
   }
 
-  morph(toNode: string | Node, options?: MorphOptions) {
-    morphdom(this.element, toNode, options);
+  /** The node now in place of the element: another one after a tag change. */
+  get el(): ChildNode {
+    return this.#current;
+  }
+
+  morph(toNode: string | Node, options?: MorphOptions): this {
+    // morphdom returns nothing when the target's isSameNode() skips the morph.
+    const morphed = morphdom(this.#current, toNode, options) as
+      ChildNode | undefined;
+    this.#current = morphed ?? this.#current;
     return this;
   }
 
-  restore() {
+  restore(): this {
+    if (this.#current !== this.element) {
+      this.#current.replaceWith(this.element);
+      this.#current = this.element;
+    }
     if (this.originalHTML !== undefined && this.originalHTML !== '') {
       morphdom(this.element, this.originalHTML);
     }
-
     return this;
   }
 }

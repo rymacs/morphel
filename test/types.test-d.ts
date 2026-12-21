@@ -24,7 +24,10 @@ describe('Morphel', () => {
   it('keeps the type of its element', () => {
     expectTypeOf(instance).toEqualTypeOf<Morphel<HTMLDivElement>>();
     expectTypeOf(instance.element).toEqualTypeOf<HTMLDivElement>();
-    expectTypeOf(instance.el).toEqualTypeOf<HTMLDivElement>();
+  });
+
+  it('has an el that a morph can turn into any child node', () => {
+    expectTypeOf(instance.el).toEqualTypeOf<ChildNode>();
   });
 
   it('chains morph() and restore()', () => {
