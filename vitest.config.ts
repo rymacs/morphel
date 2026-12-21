@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => ({
   plugins: mode.startsWith('dist')
     ? [useDist(mode === 'dist-cjs' ? 'dist/index.cjs' : 'dist/index.js')]
     : [],
+  // The type tests import the package by name, and must not need a build.
+  resolve: { alias: { morphel: SOURCE } },
   test: {
     environment: 'jsdom',
     globals: true,
