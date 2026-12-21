@@ -3,7 +3,7 @@
   "version": "0.2.1",
   "description": "An addition to morphdom for restoring elements to original state",
   "author": "Ryan Macdonald <hi@ryanmacdonald.ca>",
-  "repository": "git@github.com:macdonaldr93/morphel.git",
+  "repository": "git@github.com:rymacs/morphel.git",
   "license": "MIT",
   "main": "dist/index.js",
   "module": "dist/morphel.esm.js",

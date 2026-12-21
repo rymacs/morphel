@@ -1,6 +1,6 @@
 # Morphel
 
-![Build badge](https://github.com/macdonaldr93/morphel/actions/workflows/main.yml/badge.svg)
+![Build badge](https://github.com/rymacs/morphel/actions/workflows/main.yml/badge.svg)
 
 All the credit and praise goes to [morphdom](https://github.com/patrick-steele-idem/morphdom) 🙏
 
