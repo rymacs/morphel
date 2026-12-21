@@ -89,6 +89,40 @@ describe('restore()', () => {
     expect(observer.takeRecords()).toEqual([]);
   });
 
+  it('drops an added attribute that shares its name with an original', () => {
+    const svg = mount('<svg><a href="#a"></a></svg>');
+    const link = find(svg, 'a');
+    const morphel = new Morphel(link);
+
+    link.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#b');
+    morphel.restore();
+
+    expect(link.outerHTML).toBe('<a href="#a"></a>');
+  });
+
+  it('puts back the original attributes every time', () => {
+    const element = mount('<p class="a"></p>');
+    const morphel = new Morphel(element);
+
+    morphel.morph('<p></p>').restore();
+    morphel.morph('<p class="b"></p>').restore();
+
+    expect(element.className).toBe('a');
+  });
+
+  it('reads the attributes a fixed number of times, however many there are', () => {
+    const names = Array.from({ length: 50 }, (_, index) => `data-a${index}`);
+    const element = mount(`<p ${names.join(' ')}></p>`);
+    const morphel = new Morphel(element);
+    const attributes = vi.spyOn(Element.prototype, 'attributes', 'get');
+
+    morphel.restore();
+    const reads = attributes.mock.calls.length;
+    attributes.mockRestore();
+
+    expect(reads).toBeLessThan(10);
+  });
+
   it('tells apart attributes that share a name', () => {
     const XLINK = 'http://www.w3.org/1999/xlink';
     const svg = mount('<svg><a href="#a" xlink:href="#b"></a></svg>');
@@ -185,11 +219,11 @@ describe('restore()', () => {
   });
 
   it('puts back attributes that setAttribute() rejects', () => {
-    const element = mount('<p @click="buy"></p>');
+    const element = mount('<p =a="buy"></p>');
 
     new Morphel(element).morph('<p></p>').restore();
 
-    expect(element.outerHTML).toBe('<p @click="buy"></p>');
+    expect(element.outerHTML).toBe('<p =a="buy"></p>');
   });
 });
 

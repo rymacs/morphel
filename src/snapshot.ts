@@ -4,7 +4,8 @@ import { call, read } from './dom.ts';
 export interface Snapshot {
   readonly node: Node;
   readonly value: string | null;
-  readonly attributes: readonly Attr[];
+  /** By name and namespace. */
+  readonly attributes: ReadonlyMap<string, Attr>;
   readonly children: readonly Snapshot[];
   readonly fields: readonly (readonly [name: string, value: unknown])[];
 }
@@ -18,16 +19,14 @@ const FIELDS = new Map<string, readonly string[]>([
 ]);
 
 /** Attributes that make an element load something. */
-const LOADING = new Set(['src', 'srcdoc', 'srcset', 'href', 'data']);
+const LOADING = ['src', 'srcdoc', 'srcset', 'href', 'data'];
 
 export function takeSnapshot(node: Node): Snapshot {
   const element = isElement(node) ? node : undefined;
   return {
     node,
     value: read(node, 'nodeValue'),
-    attributes: element
-      ? Array.from(read(element, 'attributes'), copyAttribute)
-      : [],
+    attributes: element ? copyAttributes(element) : new Map(),
     children: Array.from(read(node, 'childNodes'), takeSnapshot),
     fields: element ? readFields(element) : [],
   };
@@ -66,6 +65,24 @@ function copyAttribute(attribute: Attr): Attr {
   return attribute.cloneNode() as Attr;
 }
 
+function copyAttributes(element: Element): Map<string, Attr> {
+  return new Map(
+    Array.from(attributesOf(element), ([key, attribute]) => [
+      key,
+      copyAttribute(attribute),
+    ])
+  );
+}
+
+function attributesOf(element: Element): Map<string, Attr> {
+  return new Map(
+    Array.from(read(element, 'attributes'), (attribute) => [
+      `${attribute.localName} ${attribute.namespaceURI ?? ''}`,
+      attribute,
+    ])
+  );
+}
+
 function readFields(element: Element): Snapshot['fields'] {
   const names = FIELDS.get(read(element, 'localName')) ?? [];
   return names
@@ -80,51 +97,38 @@ function isFileInput(element: Element): boolean {
 
 function restoreAttributes(
   element: Element,
-  attributes: readonly Attr[]
+  originals: ReadonlyMap<string, Attr>
 ): void {
-  // What loads a page goes last, so an iframe's sandbox applies to it.
   for (const loads of [false, true]) {
-    setAttributes(
-      element,
-      attributes.filter((attribute) => isLoading(attribute) === loads)
-    );
+    setAttributes(element, originals, loads);
     // After setting, because dropping a srcdoc loads the src, and a new type
     // can copy what was typed into the value attribute.
-    for (const attribute of [...read(element, 'attributes')]) {
-      if (isLoading(attribute) === loads && !includes(attributes, attribute)) {
-        call(
-          element,
-          'removeAttributeNS',
-          attribute.namespaceURI,
-          attribute.localName
-        );
+    for (const [key, attribute] of attributesOf(element)) {
+      if (isLoading(attribute) === loads && !originals.has(key)) {
+        const { namespaceURI, localName } = attribute;
+        call(element, 'removeAttributeNS', namespaceURI, localName);
       }
     }
   }
 }
 
-function setAttributes(element: Element, attributes: readonly Attr[]): void {
-  for (const attribute of attributes) {
-    const current = [...read(element, 'attributes')].find((other) =>
-      isSameName(attribute, other)
-    );
-    if (current?.value !== attribute.value) {
-      // A copy, because setAttribute() rejects names the parser allows.
-      call(element, 'setAttributeNodeNS', copyAttribute(attribute));
-    }
+function setAttributes(
+  element: Element,
+  originals: ReadonlyMap<string, Attr>,
+  loads: boolean
+): void {
+  const current = attributesOf(element);
+  for (const [key, original] of originals) {
+    if (isLoading(original) !== loads) continue;
+    if (current.get(key)?.value === original.value) continue;
+    // Not setAttribute(), which rejects some names the parser allows. A copy,
+    // so a later morph can't change the snapshot.
+    call(element, 'setAttributeNodeNS', copyAttribute(original));
   }
 }
 
 function isLoading({ localName }: Attr): boolean {
-  return LOADING.has(localName);
-}
-
-function includes(attributes: readonly Attr[], other: Attr): boolean {
-  return attributes.some((attribute) => isSameName(attribute, other));
-}
-
-function isSameName(a: Attr, b: Attr): boolean {
-  return a.localName === b.localName && a.namespaceURI === b.namespaceURI;
+  return LOADING.includes(localName);
 }
 
 function restoreChildren(parent: Node, children: readonly Node[]): void {
