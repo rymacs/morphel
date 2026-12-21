@@ -1,0 +1,33 @@
+import morphel, { Morphel } from 'morphel';
+
+declare const div: HTMLDivElement;
+
+describe('morphel()', () => {
+  it('returns a Morphel', () => {
+    expectTypeOf(morphel(div, '<p></p>')).toEqualTypeOf<Morphel>();
+  });
+
+  it('takes markup or a node, and optional options', () => {
+    expectTypeOf(morphel).toBeCallableWith(div, '<p></p>');
+    expectTypeOf(morphel).toBeCallableWith(div, div, { childrenOnly: true });
+    // @ts-expect-error the target must be markup or a node.
+    expectTypeOf(morphel).toBeCallableWith(div, 1);
+    // @ts-expect-error only an element has markup to restore.
+    expectTypeOf(morphel).toBeCallableWith(document, '<p></p>');
+  });
+});
+
+describe('Morphel', () => {
+  const instance = new Morphel(div);
+
+  it('keeps the type of its element', () => {
+    expectTypeOf(instance).toEqualTypeOf<Morphel<HTMLDivElement>>();
+    expectTypeOf(instance.element).toEqualTypeOf<HTMLDivElement>();
+    expectTypeOf(instance.el).toEqualTypeOf<HTMLDivElement>();
+  });
+
+  it('chains morph() and restore()', () => {
+    expectTypeOf(instance.morph('<p></p>')).toEqualTypeOf(instance);
+    expectTypeOf(instance.restore()).toEqualTypeOf(instance);
+  });
+});

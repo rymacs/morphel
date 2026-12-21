@@ -46,6 +46,7 @@
     "build": "tsup",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:types": "vitest run --typecheck.only",
     "typecheck": "tsc",
     "size": "size-limit",
     "lint": "eslint . && knip && prettier --check src test .github \"*.{json,md,mjs,ts}\"",
