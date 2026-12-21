@@ -2,7 +2,7 @@ import morphdom from 'morphdom';
 
 export interface MorphOptions {
   childrenOnly?: boolean;
-  getNodeKey?: (node: Node) => any;
+  getNodeKey?: (node: Node) => unknown;
   onBeforeElChildrenUpdated?: (
     fromEl: HTMLElement,
     toEl: HTMLElement
@@ -26,7 +26,7 @@ export class Morphel<T extends Element = Element> {
 
   constructor(element: T) {
     this.element = element;
-    this.originalHTML = element.outerHTML.toString();
+    this.originalHTML = element.outerHTML;
   }
 
   morph(toNode: string | Node, options?: MorphOptions) {
@@ -35,7 +35,7 @@ export class Morphel<T extends Element = Element> {
   }
 
   restore() {
-    if (this.originalHTML) {
+    if (this.originalHTML !== undefined && this.originalHTML !== '') {
       morphdom(this.element, this.originalHTML);
     }
 

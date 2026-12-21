@@ -42,7 +42,7 @@ You can also use the `Morphel` class to setup many elements at once.
 import { Morphel } from 'morphel';
 
 const morphels = Array.from(document.querySelectorAll('.foo')).map(
-  el => new Morphel(el)
+  (el) => new Morphel(el)
 );
 ```
 

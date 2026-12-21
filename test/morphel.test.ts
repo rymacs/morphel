@@ -1,50 +1,42 @@
 import { Morphel } from '../src/index.ts';
+import { mount } from './helpers.ts';
 
-describe('index', () => {
-  let container: Element;
+describe('Morphel', () => {
+  it('keeps the element and its original html', () => {
+    const element = mount('<p class="foo">bar</p>');
+    const morphel = new Morphel(element);
 
-  beforeEach(() => {
-    container = document.createElement('div');
-    container.innerHTML = '<p class="foo">bar</p>';
+    expect(morphel.element).toBe(element);
+    expect(morphel.el).toBe(element);
+    expect(morphel.originalHTML).toBe('<p class="foo">bar</p>');
   });
 
-  it('sets the original html', () => {
-    const morphel = new Morphel(container.querySelector('.foo')!);
+  it('morphs the element to new markup', () => {
+    const element = mount('<p class="foo">bar</p>');
 
-    expect(morphel.originalHTML).toStrictEqual('<p class="foo">bar</p>');
+    new Morphel(element).morph('<p class="foo">baz</p>');
+
+    expect(element.outerHTML).toBe('<p class="foo">baz</p>');
   });
 
-  it('morphs element to new markup', () => {
-    const morphel = new Morphel(container.querySelector('.foo')!);
+  it('restores the original markup after several morphs', () => {
+    const element = mount('<p class="foo">bar</p>');
 
-    morphel.morph(`<p class="foo">baz</p>`);
+    new Morphel(element)
+      .morph('<p class="foo">baz</p>')
+      .morph('<p class="foo">fuzz</p>')
+      .restore();
 
-    expect(container.querySelector('.foo')?.innerHTML).toStrictEqual('baz');
-  });
-
-  it('restores element to original markup', () => {
-    const morphel = new Morphel(container.querySelector('.foo')!);
-
-    morphel.morph(`<p class="foo">baz</p>`);
-    morphel.morph(`<p class="foo">fuzz</p>`);
-    morphel.restore();
-
-    expect(container.querySelector('.foo')?.innerHTML).toStrictEqual('bar');
-  });
-
-  it('exposes the element as el', () => {
-    const element = container.querySelector('.foo')!;
-
-    expect(new Morphel(element).el).toBe(element);
+    expect(element.outerHTML).toBe('<p class="foo">bar</p>');
   });
 
   it('restores nothing once the original html is cleared', () => {
-    const morphel = new Morphel(container.querySelector('.foo')!);
+    const element = mount('<p class="foo">bar</p>');
+    const morphel = new Morphel(element).morph('<p class="foo">baz</p>');
 
-    morphel.morph(`<p class="foo">baz</p>`);
     morphel.originalHTML = '';
     morphel.restore();
 
-    expect(container.querySelector('.foo')?.innerHTML).toStrictEqual('baz');
+    expect(element.outerHTML).toBe('<p class="foo">baz</p>');
   });
 });
