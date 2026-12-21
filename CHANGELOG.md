@@ -19,6 +19,8 @@ follows [Semantic Versioning](https://semver.org/).
   path, and `src` is no longer published.
 - An empty string, an empty fragment or a document as the target throws a
   `TypeError` that says so. An empty string still empties `<body>`.
+- HTML that starts with text or a comment morphs the element to the first
+  element after it, as a fragment already did, not to that text or comment.
 - The build targets ES2022 instead of ES5, and requires Node 22.13 or later.
 
 ### Added
@@ -32,6 +34,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 - `restore()` works after a morph changes the element's tag. It used to do
   nothing.
+- An element morphed into its own text or comment can be restored. It used to be
+  lost from the page. Text or a comment used as the target stays where it is.
+- Restoring many attributes takes a fraction of the time.
+- Restoring an iframe loads it again if its `sandbox` or permissions changed, so
+  they apply to the page in it. It no longer requests a `src` that a `srcdoc`
+  hides, and the text of a `<meta>` can't turn into a redirect.
 - Restoring an element inside an SVG, such as a `<g>`, gives it SVG children
   again, so they draw.
 - `import morphel from 'morphel'` gives the function in Node's ES modules, not

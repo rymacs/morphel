@@ -111,6 +111,10 @@ describe('Morphel', () => {
     ['an empty string', () => ''],
     ['a blank string', () => ' \n '],
     ['an empty fragment', () => document.createDocumentFragment()],
+    [
+      'a blank fragment',
+      () => document.createRange().createContextualFragment(' \n '),
+    ],
     ['a document', () => new Document()],
   ])('rejects %s and leaves the element alone', (_, target) => {
     const element = mount('<p>1</p>');
@@ -149,15 +153,36 @@ describe('Morphel', () => {
     expect(parent?.innerHTML).toBe('<p>1</p>bar');
   });
 
-  it('takes the first element of a fragment', () => {
-    const element = mount('<p>1</p>');
-    const fragment = document
-      .createRange()
-      .createContextualFragment('<p>2</p>');
+  describe.each([
+    ['a string', (html: string) => html],
+    [
+      'a fragment',
+      (html: string) => {
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        return template.content;
+      },
+    ],
+  ])('with %s as the target', (_, target) => {
+    it.each([
+      ['the element', '<b>2</b>', '<b>2</b>'],
+      ['the first of several elements', '<b>2</b><i>3</i>', '<b>2</b>'],
+      ['an element after a comment', '<!-- 2 --><b>3</b>', '<b>3</b>'],
+      ['an element after text', '2 <b>3</b>', '<b>3</b>'],
+      ['the text when there is no element', '2', '2'],
+      ['the comment when there is no element', '<!--2-->', '<!--2-->'],
+      ['the first node that is not blank', ' <!--2-->3', '<!--2-->'],
+      ['a table row', '<tr><td>2</td></tr>', '<tr><td>2</td></tr>'],
+    ])('takes %s', (_name, html, expected) => {
+      const element = mount('<p>1</p>');
+      const parent = element.parentElement;
 
-    new Morphel(element).morph(fragment);
+      const morphel = new Morphel(element).morph(target(html));
+      expect(parent?.innerHTML).toBe(expected);
 
-    expect(element.outerHTML).toBe('<p>2</p>');
+      morphel.restore();
+      expect(parent?.innerHTML).toBe('<p>1</p>');
+    });
   });
 
   it.each(['<body>', '<html>'])('empties %s with an empty string', (tag) => {

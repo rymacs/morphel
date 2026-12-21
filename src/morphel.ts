@@ -53,12 +53,12 @@ export class Morphel<T extends Element = Element> {
   }
 
   morph(toNode: string | Node, options?: MorphOptions): this {
-    if (!isTarget(toNode, this.el)) {
+    const target = toTarget(toNode, this.el);
+    if (target === undefined) {
       throw new TypeError('The target must be an element, text or a comment');
     }
     // morphdom returns nothing when the target's isSameNode() skips the morph.
-    const morphed = morphdom(this.el, toTarget(toNode), options) as
-      ChildNode | undefined;
+    const morphed = morphdom(this.el, target, options) as ChildNode | undefined;
     this.#current = morphed ?? this.el;
     return this;
   }
@@ -72,24 +72,33 @@ export class Morphel<T extends Element = Element> {
   }
 }
 
-/** Whether `toNode` holds a node that `fromNode` can turn into. */
-function isTarget(toNode: string | Node, fromNode: Node): boolean {
+/** What to give morphdom, or nothing if `toNode` holds nothing to morph to. */
+function toTarget(
+  toNode: string | Node,
+  fromNode: Node
+): string | Node | undefined {
   if (typeof toNode === 'string') {
     // For these two, morphdom reads the string as a page, which can be empty.
-    return toNode.trim() !== '' || ['HTML', 'BODY'].includes(fromNode.nodeName);
+    if (['HTML', 'BODY'].includes(fromNode.nodeName)) return toNode;
+    const template = document.createElement('template');
+    template.innerHTML = toNode.trim();
+    return firstNode(template.content);
   }
-  if (toNode.nodeType === FRAGMENT) {
-    return (toNode as DocumentFragment).firstElementChild !== null;
-  }
-  return toNode.nodeType !== DOCUMENT;
-}
-
-/**
- * A copy of text or a comment, which morphdom would move into the page: it can
- * be inside the element, which then couldn't take its place back.
- */
-function toTarget(toNode: string | Node): string | Node {
-  if (typeof toNode === 'string') return toNode;
+  if (toNode.nodeType === FRAGMENT)
+    return firstNode(toNode as DocumentFragment);
+  if (toNode.nodeType === DOCUMENT) return undefined;
+  // morphdom would move text or a comment into the page. It can be inside the
+  // element, which then couldn't take its place back.
   const isCopied = [TEXT, COMMENT].includes(toNode.nodeType);
   return isCopied ? toNode.cloneNode() : toNode;
+}
+
+/** The first element, or else the first node that isn't blank text. */
+function firstNode(fragment: DocumentFragment): Node | undefined {
+  return (
+    fragment.firstElementChild ??
+    Array.from(fragment.childNodes).find(
+      ({ nodeType, nodeValue }) => nodeType !== TEXT || nodeValue?.trim() !== ''
+    )
+  );
 }

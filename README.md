@@ -51,6 +51,9 @@ target node may lose its children to the element, so pass a copy if you need
 it again. A target with nothing in it, such as an empty string, throws a
 `TypeError`.
 
+A string or a fragment can hold several nodes. morphel uses the first element
+and ignores the rest, or the first text or comment if there is no element.
+
 Use the `Morphel` class to remember an element now and morph it later, as many
 times as you like. `restore()` always goes back to how the element was when the
 `Morphel` was created.
