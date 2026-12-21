@@ -30,7 +30,8 @@ follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The `MorphOptions` type is exported, and has morphdom's `addChild` and
-  `skipFromChildren`.
+  `skipFromChildren`. Its functions get an `Element`, as SVG elements are passed
+  too, and `addChild` gets a `Node`, as text and comments are.
 - `morphel()` keeps the type of the element you pass in.
 - npm keywords and a clearer description, so the package is easier to find.
 

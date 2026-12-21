@@ -17,16 +17,13 @@ export interface MorphOptions {
   getNodeKey?: (node: Node) => unknown;
   onBeforeNodeAdded?: (node: Node) => false | Node;
   onNodeAdded?: (node: Node) => void;
-  onBeforeElUpdated?: (fromEl: HTMLElement, toEl: HTMLElement) => boolean;
-  onElUpdated?: (el: HTMLElement) => void;
+  onBeforeElUpdated?: (fromEl: Element, toEl: Element) => boolean;
+  onElUpdated?: (el: Element) => void;
   onBeforeNodeDiscarded?: (node: Node) => boolean;
   onNodeDiscarded?: (node: Node) => void;
-  onBeforeElChildrenUpdated?: (
-    fromEl: HTMLElement,
-    toEl: HTMLElement
-  ) => boolean;
-  skipFromChildren?: (fromEl: HTMLElement) => boolean;
-  addChild?: (parent: HTMLElement, child: HTMLElement) => void;
+  onBeforeElChildrenUpdated?: (fromEl: Element, toEl: Element) => boolean;
+  skipFromChildren?: (fromEl: Element) => boolean;
+  addChild?: (parent: Element, child: Node) => void;
   childrenOnly?: boolean;
 }
 

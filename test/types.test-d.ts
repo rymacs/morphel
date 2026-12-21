@@ -39,11 +39,30 @@ describe('Morphel', () => {
 });
 
 describe('MorphOptions', () => {
-  it('matches the options morphdom takes', () => {
+  it('fits the options morphdom takes', () => {
     type MorphdomOptions = NonNullable<Parameters<typeof morphdom>[2]>;
 
     expectTypeOf<keyof MorphOptions>().toEqualTypeOf<keyof MorphdomOptions>();
     expectTypeOf<MorphOptions>().toExtend<MorphdomOptions>();
-    expectTypeOf<MorphdomOptions>().toExtend<MorphOptions>();
+  });
+
+  it('says which nodes its functions get', () => {
+    type Parameter<K extends keyof MorphOptions> = Parameters<
+      Extract<MorphOptions[K], (...args: never[]) => unknown>
+    >;
+
+    expectTypeOf<Parameter<'addChild'>>().toEqualTypeOf<
+      [parent: Element, child: Node]
+    >();
+    expectTypeOf<Parameter<'onBeforeElUpdated'>>().toEqualTypeOf<
+      [fromEl: Element, toEl: Element]
+    >();
+    expectTypeOf<Parameter<'onBeforeElChildrenUpdated'>>().toEqualTypeOf<
+      [fromEl: Element, toEl: Element]
+    >();
+    expectTypeOf<Parameter<'onElUpdated'>>().toEqualTypeOf<[el: Element]>();
+    expectTypeOf<Parameter<'skipFromChildren'>>().toEqualTypeOf<
+      [fromEl: Element]
+    >();
   });
 });
