@@ -125,7 +125,60 @@ describe('restore()', () => {
   });
 });
 
+/** Gives a form its field as a property, which browsers do and jsdom doesn't. */
+function shadow(form: Element, name: string): void {
+  Object.defineProperty(form, name, { value: form.firstElementChild });
+}
+
 describe('restore() with names that clash with DOM members', () => {
+  it.each([
+    'attributes',
+    'childNodes',
+    'firstChild',
+    'insertBefore',
+    'nodeType',
+    'nodeValue',
+    'localName',
+    'getAttributeNS',
+    'setAttributeNodeNS',
+    'removeAttributeNS',
+  ])('restores a form with a field named %s', (name) => {
+    const original = `<form class="a" id="f"><input name="${name}"><b>1</b></form>`;
+    const form = mount(original);
+    shadow(form, name);
+    const morphel = new Morphel(form);
+
+    Element.prototype.replaceChildren.call(form, 'gone');
+    Element.prototype.setAttribute.call(form, 'class', 'b');
+    Element.prototype.setAttribute.call(form, 'title', 'b');
+    morphel.restore();
+
+    const { get } = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'outerHTML'
+    ) as { get: () => string };
+    expect(get.call(form)).toBe(original);
+  });
+
+  it.each(['remove', 'nextSibling', 'replaceWith', 'parentNode'])(
+    'drops an added form with a field named %s',
+    (name) => {
+      const element = mount('<div>Cart</div>');
+      const page = element.parentElement as Element;
+      const form = `<form><button name="${name}">1</button></form>`;
+
+      const inside = new Morphel(element).morph(`<div>${form}</div>`);
+      shadow(find(page, 'form'), name);
+      inside.restore();
+      expect(page.innerHTML).toBe('<div>Cart</div>');
+
+      const instead = new Morphel(element).morph(form);
+      shadow(find(page, 'form'), name);
+      instead.restore();
+      expect(page.innerHTML).toBe('<div>Cart</div>');
+    }
+  );
+
   it('restores an element named after an Object member', () => {
     const element = mount('<div><constructor>1</constructor></div>');
 

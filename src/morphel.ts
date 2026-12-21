@@ -1,4 +1,5 @@
 import morphdom from 'morphdom';
+import { call } from './dom.ts';
 import { restoreSnapshot, takeSnapshot, type Snapshot } from './snapshot.ts';
 
 /** The options `morph()` passes on to morphdom. */
@@ -47,7 +48,7 @@ export class Morphel<T extends Element = Element> {
 
   restore(): this {
     if (this.#current !== this.element) {
-      this.#current.replaceWith(this.element);
+      call(this.#current, 'replaceWith', this.element);
       this.#current = this.element;
     }
     restoreSnapshot(this.#original);

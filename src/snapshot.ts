@@ -1,3 +1,5 @@
+import { call, read } from './dom.ts';
+
 /** A node and everything needed to put it back the way it was. */
 export interface Snapshot {
   readonly node: Node;
@@ -22,9 +24,11 @@ export function takeSnapshot(node: Node): Snapshot {
   const element = isElement(node) ? node : undefined;
   return {
     node,
-    value: node.nodeValue,
-    attributes: Array.from(element?.attributes ?? [], copyAttribute),
-    children: Array.from(node.childNodes, takeSnapshot),
+    value: read(node, 'nodeValue'),
+    attributes: element
+      ? Array.from(read(element, 'attributes'), copyAttribute)
+      : [],
+    children: Array.from(read(node, 'childNodes'), takeSnapshot),
     fields: element ? readFields(element) : [],
   };
 }
@@ -32,7 +36,7 @@ export function takeSnapshot(node: Node): Snapshot {
 /** Changes only what differs, so untouched nodes never leave the page. */
 export function restoreSnapshot(snapshot: Snapshot): void {
   const { node, value, attributes, children, fields } = snapshot;
-  if (node.nodeValue !== value) node.nodeValue = value;
+  if (read(node, 'nodeValue') !== value) node.nodeValue = value;
   if (isElement(node)) restoreAttributes(node, attributes);
   restoreChildren(
     node,
@@ -47,7 +51,7 @@ export function restoreSnapshot(snapshot: Snapshot): void {
 
 // Not instanceof, which fails for an element from an iframe.
 function isElement(node: Node): node is Element {
-  return node.nodeType === 1;
+  return read(node, 'nodeType') === 1;
 }
 
 function copyAttribute(attribute: Attr): Attr {
@@ -55,7 +59,7 @@ function copyAttribute(attribute: Attr): Attr {
 }
 
 function readFields(element: Element): Snapshot['fields'] {
-  const names = FIELDS.get(element.localName) ?? [];
+  const names = FIELDS.get(read(element, 'localName')) ?? [];
   return names
     .filter((name) => name !== 'value' || !isFileInput(element))
     .map((name) => [name, Reflect.get(element, name)] as const);
@@ -78,9 +82,14 @@ function restoreAttributes(
     );
     // After setting, because dropping a srcdoc loads the src, and a new type
     // can copy what was typed into the value attribute.
-    for (const attribute of [...element.attributes]) {
+    for (const attribute of [...read(element, 'attributes')]) {
       if (isLoading(attribute) === loads && !includes(attributes, attribute)) {
-        element.removeAttributeNS(attribute.namespaceURI, attribute.localName);
+        call(
+          element,
+          'removeAttributeNS',
+          attribute.namespaceURI,
+          attribute.localName
+        );
       }
     }
   }
@@ -88,10 +97,12 @@ function restoreAttributes(
 
 function setAttributes(element: Element, attributes: readonly Attr[]): void {
   for (const attribute of attributes) {
-    const { namespaceURI, localName, value } = attribute;
-    if (element.getAttributeNS(namespaceURI, localName) !== value) {
+    const current = [...read(element, 'attributes')].find((other) =>
+      isSameName(attribute, other)
+    );
+    if (current?.value !== attribute.value) {
       // A copy, because setAttribute() rejects names the parser allows.
-      element.setAttributeNodeNS(copyAttribute(attribute));
+      call(element, 'setAttributeNodeNS', copyAttribute(attribute));
     }
   }
 }
@@ -101,21 +112,21 @@ function isLoading({ localName }: Attr): boolean {
 }
 
 function includes(attributes: readonly Attr[], other: Attr): boolean {
-  return attributes.some(
-    (attribute) =>
-      attribute.localName === other.localName &&
-      attribute.namespaceURI === other.namespaceURI
-  );
+  return attributes.some((attribute) => isSameName(attribute, other));
+}
+
+function isSameName(a: Attr, b: Attr): boolean {
+  return a.localName === b.localName && a.namespaceURI === b.namespaceURI;
 }
 
 function restoreChildren(parent: Node, children: readonly Node[]): void {
   const originals = new Set(children);
-  for (const child of [...parent.childNodes]) {
-    if (!originals.has(child)) child.remove();
+  for (const child of [...read(parent, 'childNodes')]) {
+    if (!originals.has(child)) call(parent, 'removeChild', child);
   }
-  let next = parent.firstChild;
+  let next = read(parent, 'firstChild');
   for (const child of children) {
-    if (child === next) next = next.nextSibling;
-    else parent.insertBefore(child, next);
+    if (child === next) next = read(next, 'nextSibling');
+    else call(parent, 'insertBefore', child, next);
   }
 }
