@@ -39,4 +39,16 @@ describe('Morphel', () => {
 
     expect(element.outerHTML).toBe('<p class="foo">baz</p>');
   });
+
+  it('restores <body> in place', () => {
+    const { body } = document;
+    body.innerHTML = '<p>bar</p>';
+    const morphel = new Morphel(body);
+
+    body.innerHTML = '<p>baz</p>';
+    morphel.restore();
+
+    expect(document.body).toBe(body);
+    expect(body.outerHTML).toBe('<body><p>bar</p></body>');
+  });
 });
