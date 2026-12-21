@@ -27,6 +27,7 @@ export interface MorphOptions {
   childrenOnly?: boolean;
 }
 
+/** Remembers an element as it is now, so `restore()` can undo later changes. */
 export class Morphel<T extends Element = Element> {
   /** The original element, which `restore()` puts back. */
   readonly element: T;
@@ -53,6 +54,12 @@ export class Morphel<T extends Element = Element> {
     return isBack ? this.element : this.#current;
   }
 
+  /**
+   * Morphs the node at `el` to match `toNode`, which is HTML or a node. The HTML
+   * isn't sanitized, and a node can lose its children to the element. `options`
+   * apply to this morph only. Throws a TypeError when there is nothing to morph
+   * to, such as an empty string for anything but `<html>` or `<body>`.
+   */
   morph(toNode: string | Node, options?: MorphOptions): this {
     // The outer morph would lose track of the node the inner one puts in place.
     if (this.#isMorphing) {
@@ -74,7 +81,12 @@ export class Morphel<T extends Element = Element> {
     return this;
   }
 
+  /**
+   * Puts back the original nodes, attributes and form fields as they were when
+   * this Morphel was created. Undoes changes made without `morph()` too.
+   */
   restore(): this {
+    // Before it goes back in the page, so custom elements connect restored.
     restoreNodes(this.#original);
     if (this.el !== this.element) call(this.el, 'replaceWith', this.element);
     this.#current = this.element;

@@ -7,6 +7,7 @@ updates:
     cooldown:
       default-days: 7
     ignore:
+      # Follows the oldest Node version the package supports.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
       # typescript-eslint doesn't support TypeScript 7 yet.
