@@ -91,6 +91,22 @@ describe('Morphel', () => {
     });
   });
 
+  it('follows the element when something else puts it back', () => {
+    const element = mount('<p>1</p>');
+    const parent = element.parentElement as Element;
+    const outer = new Morphel(parent);
+    const inner = new Morphel(element).morph('<span>2</span>');
+
+    outer.restore();
+    expect(inner.el).toBe(element);
+
+    inner.morph('<p>3</p>');
+    expect(parent.innerHTML).toBe('<p>3</p>');
+
+    inner.restore();
+    expect(parent.innerHTML).toBe('<p>1</p>');
+  });
+
   it('stays on the element when morphed into itself', () => {
     const element = mount('<p>bar</p>');
 

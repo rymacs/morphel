@@ -1,5 +1,5 @@
 import morphdom from 'morphdom';
-import { call } from './dom.ts';
+import { call, read } from './dom.ts';
 import {
   restoreFields,
   restoreNodes,
@@ -40,23 +40,24 @@ export class Morphel<T extends Element = Element> {
 
   /** The node now in place of the element: another one after a tag change. */
   get el(): ChildNode {
-    return this.#current;
+    // Something else, such as an outer Morphel, can put the element back.
+    const isBack =
+      read(this.#current, 'parentNode') === null &&
+      read(this.element, 'parentNode') !== null;
+    return isBack ? this.element : this.#current;
   }
 
   morph(toNode: string | Node, options?: MorphOptions): this {
     // morphdom returns nothing when the target's isSameNode() skips the morph.
-    const morphed = morphdom(this.#current, toNode, options) as
-      ChildNode | undefined;
-    this.#current = morphed ?? this.#current;
+    const morphed = morphdom(this.el, toNode, options) as ChildNode | undefined;
+    this.#current = morphed ?? this.el;
     return this;
   }
 
   restore(): this {
     restoreNodes(this.#original);
-    if (this.#current !== this.element) {
-      call(this.#current, 'replaceWith', this.element);
-      this.#current = this.element;
-    }
+    if (this.el !== this.element) call(this.el, 'replaceWith', this.element);
+    this.#current = this.element;
     restoreFields(this.#original);
     return this;
   }
