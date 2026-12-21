@@ -86,6 +86,7 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-regexp": "3.3.3",
+    "fast-check": "4.11.0",
     "globals": "17.15.0",
     "jsdom": "31.3.0",
     "knip": "6.56.0",

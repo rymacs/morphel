@@ -139,9 +139,10 @@ export default defineConfig(
     rules: {
       // A skipped test should fail CI, not just warn.
       'vitest/no-disabled-tests': 'error',
+      // Property tests assert through fast-check.
       'vitest/expect-expect': [
         'error',
-        { assertFunctionNames: ['expect', 'expectTypeOf'] },
+        { assertFunctionNames: ['expect', 'expectTypeOf', 'fc.assert'] },
       ],
     },
   },
