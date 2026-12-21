@@ -134,13 +134,30 @@ describe('Morphel', () => {
     expect(element.outerHTML).toBe('<p>2</p>');
   });
 
-  it('empties <body> with an empty string', () => {
+  it.each(['<body>', '<html>'])('empties %s with an empty string', (tag) => {
+    const element = tag === '<body>' ? document.body : document.documentElement;
     document.body.innerHTML = '<p>1</p>';
-    const morphel = new Morphel(document.body).morph('');
-    expect(document.body.innerHTML).toBe('');
+    const morphel = new Morphel(element).morph('');
+    expect(document.querySelector('p')).toBeNull();
 
     morphel.restore();
     expect(document.body.innerHTML).toBe('<p>1</p>');
+  });
+
+  it('keeps el on the replacement when both are out of the page', () => {
+    const element = document.createElement('p');
+    const morphel = new Morphel(element).morph('<b>1</b>');
+
+    expect(morphel.el.nodeName).toBe('B');
+  });
+
+  it('keeps el on the replacement when the element is used elsewhere', () => {
+    const element = mount('<p>1</p>');
+    const morphel = new Morphel(element).morph('<b>1</b>');
+
+    document.createElement('div').append(element);
+
+    expect(morphel.el.nodeName).toBe('B');
   });
 
   it('stays on the element when morphed into itself', () => {

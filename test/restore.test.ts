@@ -73,6 +73,36 @@ describe('restore()', () => {
     expect(records[0].addedNodes).toHaveLength(0);
   });
 
+  it('leaves an element whose attributes never changed alone', () => {
+    const element = mount('<div class="a" title="b"><i id="c">1</i></div>');
+    document.body.append(element);
+    const morphel = new Morphel(element);
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(document, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
+
+    morphel.restore();
+
+    expect(observer.takeRecords()).toEqual([]);
+  });
+
+  it('tells apart attributes that share a name', () => {
+    const XLINK = 'http://www.w3.org/1999/xlink';
+    const svg = mount('<svg><a href="#a" xlink:href="#b"></a></svg>');
+    const link = find(svg, 'a');
+    const morphel = new Morphel(link);
+
+    link.removeAttribute('href');
+    link.setAttributeNS(XLINK, 'xlink:href', '#c');
+    morphel.restore();
+
+    expect(link.getAttribute('href')).toBe('#a');
+    expect(link.getAttributeNS(XLINK, 'href')).toBe('#b');
+  });
+
   it('undoes changes made without morph()', () => {
     const element = mount('<p class="a">bar</p>');
     const morphel = new Morphel(element);
@@ -226,7 +256,7 @@ describe('restore() with names that clash with DOM members', () => {
   });
 });
 
-describe('restore() on an iframe', () => {
+describe('restore() on an element that loads something', () => {
   /** The attributes `restore()` changes, in order. */
   function restoredAttributes(original: string, target: string) {
     const frame = mount(original);
@@ -237,13 +267,16 @@ describe('restore() on an iframe', () => {
     return observer.takeRecords().map((record) => record.attributeName);
   }
 
-  it('puts the sandbox back before the page it holds', () => {
+  it.each([
+    ['iframe', 'src'],
+    ['iframe', 'srcdoc'],
+    ['img', 'srcset'],
+    ['link', 'href'],
+    ['object', 'data'],
+  ])('puts back the other attributes of an %s before its %s', (tag, name) => {
     expect(
-      restoredAttributes(
-        '<iframe src="about:blank#a" sandbox></iframe>',
-        '<iframe></iframe>'
-      )
-    ).toEqual(['sandbox', 'src']);
+      restoredAttributes(`<${tag} ${name}="a" class="b"></${tag}>`, `<${tag}>`)
+    ).toEqual(['class', name]);
   });
 
   it('puts the sandbox back before dropping a srcdoc that hides the src', () => {
@@ -345,5 +378,28 @@ describe('restore() on form fields', () => {
     morphel.restore();
 
     expect(form.innerHTML).toBe('<input type="submit">');
+  });
+
+  it('puts back other fields next to a file input', () => {
+    const form = mount('<form><input type="file"><input value="a"></form>');
+    const text = form.lastElementChild as HTMLInputElement;
+    text.value = 'typed';
+
+    const morphel = new Morphel(form);
+    text.value = 'b';
+    morphel.restore();
+
+    expect(text.value).toBe('typed');
+  });
+
+  it('puts back everything but the files of a file input', () => {
+    const input = mount('<input type="file">') as HTMLInputElement;
+    input.checked = true;
+
+    const morphel = new Morphel(input);
+    input.checked = false;
+    morphel.restore();
+
+    expect(input.checked).toBe(true);
   });
 });
