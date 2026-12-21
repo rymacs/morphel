@@ -38,11 +38,12 @@ export function restoreNodes(snapshot: Snapshot): void {
   const { node, value, attributes, children } = snapshot;
   if (read(node, 'nodeValue') !== value) node.nodeValue = value;
   if (isElement(node)) restoreAttributes(node, attributes);
+  // Children first, so each one goes back in the page already restored.
+  children.forEach(restoreNodes);
   restoreChildren(
     node,
     children.map((child) => child.node)
   );
-  children.forEach(restoreNodes);
 }
 
 /**

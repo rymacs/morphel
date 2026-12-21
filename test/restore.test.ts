@@ -84,6 +84,44 @@ describe('restore()', () => {
     expect(element.outerHTML).toBe('<p class="a">bar</p>');
   });
 
+  it('restores removed nodes before they go back in the page', () => {
+    const seen: string[] = [];
+    customElements.define(
+      'x-probe',
+      class extends HTMLElement {
+        connectedCallback() {
+          seen.push(this.outerHTML);
+        }
+      }
+    );
+    const original = '<x-probe class="a"><b>1</b></x-probe>';
+    const element = mount(`<div>${original}</div>`);
+    document.body.append(element);
+    const probe = find(element, 'x-probe');
+
+    const inside = new Morphel(element);
+    inside.morph('<div><x-probe class="b">2</x-probe></div>');
+    inside.morph('<div></div>');
+    seen.length = 0;
+    inside.restore();
+    expect(seen).toEqual([original]);
+
+    new Morphel(probe).morph('<p>2</p>').restore();
+    expect(seen).toEqual([original, original]);
+  });
+
+  it('restores an element that was moved inside its own child', () => {
+    const element = mount('<p><b>1</b></p>');
+    const child = find(element, 'b');
+    const morphel = new Morphel(element);
+
+    element.replaceWith(child);
+    child.append(element);
+    morphel.restore();
+
+    expect(element.outerHTML).toBe('<p><b>1</b></p>');
+  });
+
   it('can morph and restore again', () => {
     const element = mount('<p>bar</p>');
     const morphel = new Morphel(element);

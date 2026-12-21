@@ -52,11 +52,11 @@ export class Morphel<T extends Element = Element> {
   }
 
   restore(): this {
+    restoreNodes(this.#original);
     if (this.#current !== this.element) {
       call(this.#current, 'replaceWith', this.element);
       this.#current = this.element;
     }
-    restoreNodes(this.#original);
     restoreFields(this.#original);
     return this;
   }
