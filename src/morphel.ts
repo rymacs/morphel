@@ -36,6 +36,7 @@ export class Morphel<T extends Element = Element> {
 
   readonly #original: Snapshot;
   #current: ChildNode;
+  #isMorphing = false;
 
   constructor(element: T) {
     if (nodeTypeOf(element) !== ELEMENT) {
@@ -56,13 +57,23 @@ export class Morphel<T extends Element = Element> {
   }
 
   morph(toNode: string | Node, options?: MorphOptions): this {
+    // The outer morph would lose track of the node the inner one puts in place.
+    if (this.#isMorphing) {
+      throw new TypeError("A morph's options can't morph the same Morphel");
+    }
     const target = toTarget(toNode, this.el);
     if (target === undefined) {
       throw new TypeError('The target must be an element, text or a comment');
     }
-    // morphdom returns nothing when the target's isSameNode() skips the morph.
-    const morphed = morphdom(this.el, target, options) as ChildNode | undefined;
-    this.#current = morphed ?? this.el;
+    this.#isMorphing = true;
+    try {
+      // morphdom returns nothing when the target's isSameNode() skips the morph.
+      const morphed = morphdom(this.el, target, options) as
+        ChildNode | undefined;
+      this.#current = morphed ?? this.el;
+    } finally {
+      this.#isMorphing = false;
+    }
     return this;
   }
 

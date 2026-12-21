@@ -73,7 +73,8 @@ status.outerHTML; // => '<p>Ready</p>'
 ```
 
 The options are [morphdom's](https://github.com/patrick-steele-idem/morphdom#morphdomfromnode-tonode-options--node),
-and apply to that morph only. `restore()` doesn't call them.
+and apply to that morph only. `restore()` doesn't call them. A function in them
+can't call `morph()` on the same `Morphel`: that throws a `TypeError`.
 
 ```js
 import morphel from 'morphel';

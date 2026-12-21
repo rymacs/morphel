@@ -23,6 +23,8 @@ follows [Semantic Versioning](https://semver.org/).
   `<body>`.
 - HTML that starts with text or a comment morphs the element to the first
   element after it, as a fragment already did, not to that text or comment.
+- Calling `morph()` from one of its own options, on the same `Morphel`, throws a
+  `TypeError`. It could lose the element.
 - The build targets ES2022 instead of ES5, and requires Node 22.13 or later.
 
 ### Added

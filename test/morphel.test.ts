@@ -242,6 +242,26 @@ describe('Morphel', () => {
     expect(morphel.el.nodeName).toBe('B');
   });
 
+  it('refuses to morph again from its own options', () => {
+    const element = mount('<p>1</p>');
+    const parent = element.parentElement;
+    const morphel = new Morphel(element);
+    function onElUpdated(): void {
+      morphel.morph('<b>3</b>');
+    }
+
+    expect(() => morphel.morph('<p>2</p>', { onElUpdated })).toThrow(
+      new TypeError("A morph's options can't morph the same Morphel")
+    );
+
+    morphel.restore();
+    expect(parent?.innerHTML).toBe('<p>1</p>');
+    expect(parent?.firstChild).toBe(element);
+
+    morphel.morph('<b>3</b>');
+    expect(parent?.innerHTML).toBe('<b>3</b>');
+  });
+
   it('stays on the element when morphed into itself', () => {
     const element = mount('<p>bar</p>');
 
