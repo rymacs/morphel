@@ -34,16 +34,23 @@ export function takeSnapshot(node: Node): Snapshot {
 }
 
 /** Changes only what differs, so untouched nodes never leave the page. */
-export function restoreSnapshot(snapshot: Snapshot): void {
-  const { node, value, attributes, children, fields } = snapshot;
+export function restoreNodes(snapshot: Snapshot): void {
+  const { node, value, attributes, children } = snapshot;
   if (read(node, 'nodeValue') !== value) node.nodeValue = value;
   if (isElement(node)) restoreAttributes(node, attributes);
   restoreChildren(
     node,
     children.map((child) => child.node)
   );
-  children.forEach(restoreSnapshot);
-  // Last, because a select's choice depends on its options and attributes.
+  children.forEach(restoreNodes);
+}
+
+/**
+ * Run once every node is back, because a select's choice depends on its options
+ * and a radio button's on the rest of its group.
+ */
+export function restoreFields({ node, children, fields }: Snapshot): void {
+  children.forEach(restoreFields);
   for (const [name, field] of fields) {
     if (Reflect.get(node, name) !== field) Reflect.set(node, name, field);
   }

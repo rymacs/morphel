@@ -234,6 +234,21 @@ describe('restore() on form fields', () => {
     expect(box.checked).toBe(true);
   });
 
+  it('puts back the choice in a radio group that a morph renamed', () => {
+    const form = mount(
+      '<form><input type="radio" name="s" checked><input type="radio" name="s"></form>'
+    );
+    const [first, second] = form.querySelectorAll('input');
+    const morphel = new Morphel(form).morph(
+      '<form><input type="radio" name="x"><input type="radio" name="y"></form>'
+    );
+
+    second.checked = true;
+    morphel.restore();
+
+    expect([first.checked, second.checked]).toEqual([true, false]);
+  });
+
   it('puts back the text of a textarea', () => {
     const area = mount('<textarea>a</textarea>') as HTMLTextAreaElement;
     area.value = 'typed';

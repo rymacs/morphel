@@ -1,6 +1,11 @@
 import morphdom from 'morphdom';
 import { call } from './dom.ts';
-import { restoreSnapshot, takeSnapshot, type Snapshot } from './snapshot.ts';
+import {
+  restoreFields,
+  restoreNodes,
+  takeSnapshot,
+  type Snapshot,
+} from './snapshot.ts';
 
 /** The options `morph()` passes on to morphdom. */
 export interface MorphOptions {
@@ -51,7 +56,8 @@ export class Morphel<T extends Element = Element> {
       call(this.#current, 'replaceWith', this.element);
       this.#current = this.element;
     }
-    restoreSnapshot(this.#original);
+    restoreNodes(this.#original);
+    restoreFields(this.#original);
     return this;
   }
 }
