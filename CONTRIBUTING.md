@@ -32,6 +32,14 @@ npm run size        # bundle size limits
 
 Please add a test for any bug fix or new behaviour.
 
+`test/properties.test.ts` restores random elements after random morphs. A weekly
+workflow runs it with a new seed, then with the newest morphdom. To rerun a
+failure, use its seed and number of runs:
+
+```sh
+FUZZ_SEED=12 FUZZ_RUNS=50000 npm test
+```
+
 Code samples fenced as `js` or `ts` in the README run as tests. A line ending
 in `// => value` checks what the expression gives.
 
