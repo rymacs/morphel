@@ -76,7 +76,8 @@ function restoreAttributes(
       element,
       attributes.filter((attribute) => isLoading(attribute) === loads)
     );
-    // After setting, because dropping a srcdoc loads the src.
+    // After setting, because dropping a srcdoc loads the src, and a new type
+    // can copy what was typed into the value attribute.
     for (const attribute of [...element.attributes]) {
       if (isLoading(attribute) === loads && !includes(attributes, attribute)) {
         element.removeAttributeNS(attribute.namespaceURI, attribute.localName);

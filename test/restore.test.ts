@@ -220,4 +220,14 @@ describe('restore() on form fields', () => {
 
     expect(setValue).not.toHaveBeenCalled();
   });
+
+  it('puts back a button without the text typed while it was a field', () => {
+    const form = mount('<form><input type="submit"></form>');
+    const morphel = new Morphel(form).morph('<form><input type="text"></form>');
+
+    (find(form, 'input') as HTMLInputElement).value = 'typed';
+    morphel.restore();
+
+    expect(form.innerHTML).toBe('<input type="submit">');
+  });
 });
