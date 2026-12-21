@@ -9,7 +9,7 @@ Morph a DOM element with morphdom, then restore it to its original state.
 
 [morphdom](https://github.com/patrick-steele-idem/morphdom) changes an element
 to match some HTML or another element. morphel remembers the element first, so
-you can undo every change with one call. It's about 1.1 kB minified and
+you can undo every change with one call. It's about 1.4 kB minified and
 brotlied, plus 1.7 kB for morphdom.
 
 ```js
@@ -74,7 +74,8 @@ status.outerHTML; // => '<p>Ready</p>'
 
 The options are [morphdom's](https://github.com/patrick-steele-idem/morphdom#morphdomfromnode-tonode-options--node),
 and apply to that morph only. `restore()` doesn't call them. A function in them
-can't call `morph()` on the same `Morphel`: that throws a `TypeError`.
+can't call `morph()` on the same `Morphel`: that throws a `TypeError`. An option
+morphdom doesn't have, such as a misspelled one, is ignored.
 
 ```js
 import morphel from 'morphel';
@@ -148,10 +149,12 @@ It doesn't put back:
 - other properties set from JavaScript, or listeners you add or remove
 - changes inside a shadow root or a `<template>`
 
-A removed `<iframe>` loads again when it comes back.
+A removed `<iframe>` loads again when it comes back, and so does one whose
+`sandbox` or permissions changed.
 
 On a page that enforces Trusted Types, `restore()` throws if it has to put back
-an inline handler such as `onclick`, or a `srcdoc`.
+an inline handler such as `onclick`, or a `srcdoc`. It stops there, which leaves
+the element half restored.
 
 A `Morphel` keeps the original nodes in memory until you let go of it.
 

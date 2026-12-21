@@ -16,7 +16,8 @@ The HTML, nodes and options you pass in are trusted.
   string runs its code. Sanitize HTML you don't trust before you pass it in.
 - **Restoring doesn't parse HTML.** `restore()` puts back the original nodes and
   attributes. Text that was safe in the page can't turn into markup on the way
-  back. An iframe gets its `sandbox` back before the page it holds.
+  back. An iframe gets its `sandbox` back before the page it holds, and loads
+  that page again if the `sandbox` had changed.
 - **Only the element is changed.** A morph or a restore changes the element and
   what's inside it, or replaces it when the tag changes. A target node that is
   in the page can lose its children to the element, and ticking a radio button
