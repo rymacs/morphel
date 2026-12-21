@@ -47,11 +47,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:types": "vitest run --typecheck.only",
+    "test:dist": "npm run build && node scripts/check-dist.mjs && vitest run --mode dist && vitest run --mode dist-cjs && tsc -p test/tsconfig.dist.json && tsc -p test/tsconfig.dist-cjs.json",
+    "lint": "eslint . && knip && prettier --check src test scripts .github \"*.{json,md,mjs,ts}\"",
+    "format": "prettier --write src test scripts .github \"*.{json,md,mjs,ts}\"",
     "typecheck": "tsc",
-    "size": "size-limit",
-    "lint": "eslint . && knip && prettier --check src test .github \"*.{json,md,mjs,ts}\"",
-    "format": "prettier --write src test .github \"*.{json,md,mjs,ts}\"",
-    "knip": "knip"
+    "knip": "knip",
+    "size": "size-limit"
   },
   "dependencies": {
     "morphdom": "^2.7.8"
@@ -60,9 +61,11 @@
     "@eslint/js": "10.0.1",
     "@size-limit/preset-small-lib": "14.3.0",
     "@stylistic/eslint-plugin": "6.1.0",
+    "@types/jsdom": "30.0.0",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/eslint-plugin": "1.6.28",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-regexp": "3.3.3",

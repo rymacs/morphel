@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.dist.json",
+  "compilerOptions": { "paths": { "morphel": ["../dist/index.d.cts"] } }
+}
