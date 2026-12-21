@@ -123,6 +123,32 @@ describe('Morphel', () => {
     expect(element.outerHTML).toBe('<p>1</p>');
   });
 
+  it.each([
+    ['text', '<div>bar<b>1</b></div>', 'bar'],
+    ['comment', '<div><!--bar--><b>1</b></div>', '<!--bar-->'],
+  ])('restores an element morphed into its own %s', (_, html, morphed) => {
+    const element = mount(html);
+    const parent = element.parentElement;
+
+    const morphel = new Morphel(element).morph(element.firstChild as Node);
+    expect(parent?.innerHTML).toBe(morphed);
+
+    morphel.restore();
+    expect(parent?.innerHTML).toBe(html);
+    expect(parent?.firstChild).toBe(element);
+  });
+
+  it('leaves text used as the target where it is', () => {
+    const element = mount('<p>1</p>bar');
+    const parent = element.parentElement;
+
+    const morphel = new Morphel(element).morph(element.nextSibling as Node);
+    expect(parent?.innerHTML).toBe('barbar');
+
+    morphel.restore();
+    expect(parent?.innerHTML).toBe('<p>1</p>bar');
+  });
+
   it('takes the first element of a fragment', () => {
     const element = mount('<p>1</p>');
     const fragment = document

@@ -7,6 +7,8 @@ import {
   type Snapshot,
 } from './snapshot.ts';
 
+const TEXT = 3;
+const COMMENT = 8;
 const DOCUMENT = 9;
 const FRAGMENT = 11;
 
@@ -55,7 +57,8 @@ export class Morphel<T extends Element = Element> {
       throw new TypeError('The target must be an element, text or a comment');
     }
     // morphdom returns nothing when the target's isSameNode() skips the morph.
-    const morphed = morphdom(this.el, toNode, options) as ChildNode | undefined;
+    const morphed = morphdom(this.el, toTarget(toNode), options) as
+      ChildNode | undefined;
     this.#current = morphed ?? this.el;
     return this;
   }
@@ -79,4 +82,14 @@ function isTarget(toNode: string | Node, fromNode: Node): boolean {
     return (toNode as DocumentFragment).firstElementChild !== null;
   }
   return toNode.nodeType !== DOCUMENT;
+}
+
+/**
+ * A copy of text or a comment, which morphdom would move into the page: it can
+ * be inside the element, which then couldn't take its place back.
+ */
+function toTarget(toNode: string | Node): string | Node {
+  if (typeof toNode === 'string') return toNode;
+  const isCopied = [TEXT, COMMENT].includes(toNode.nodeType);
+  return isCopied ? toNode.cloneNode() : toNode;
 }
