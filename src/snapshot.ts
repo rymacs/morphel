@@ -4,7 +4,7 @@ import { call, read } from './dom.ts';
 export interface Snapshot {
   readonly node: Node;
   readonly value: string | null;
-  /** By name and namespace. */
+  /** By name and namespace, in the order they are put back. */
   readonly attributes: ReadonlyMap<string, Attr>;
   readonly children: readonly Snapshot[];
   readonly fields: readonly (readonly [name: string, value: unknown])[];
@@ -18,8 +18,12 @@ const FIELDS = new Map<string, readonly string[]>([
   ['select', ['selectedIndex']],
 ]);
 
-/** Attributes that make an element load something. */
-const LOADING = ['src', 'srcdoc', 'srcset', 'href', 'data'];
+/**
+ * Attributes that make an element load something, put back after the others so
+ * that an iframe's sandbox applies to its page and only a real refresh reads
+ * its content. A srcdoc comes first, because it stops the src from loading.
+ */
+const LOADING = ['srcdoc', 'src', 'srcset', 'href', 'data', 'content'];
 
 export function takeSnapshot(node: Node): Snapshot {
   const element = isElement(node) ? node : undefined;
@@ -66,11 +70,12 @@ function copyAttribute(attribute: Attr): Attr {
 }
 
 function copyAttributes(element: Element): Map<string, Attr> {
+  const attributes = [...attributesOf(element)].sort(
+    ([, a], [, b]) =>
+      LOADING.indexOf(a.localName) - LOADING.indexOf(b.localName)
+  );
   return new Map(
-    Array.from(attributesOf(element), ([key, attribute]) => [
-      key,
-      copyAttribute(attribute),
-    ])
+    attributes.map(([key, attribute]) => [key, copyAttribute(attribute)])
   );
 }
 
@@ -99,6 +104,11 @@ function restoreAttributes(
   element: Element,
   originals: ReadonlyMap<string, Attr>
 ): void {
+  // A meta must not turn into a refresh while it has the target's content.
+  const content = attributesOf(element).get('content ')?.value;
+  if (content !== originals.get('content ')?.value) {
+    call(element, 'removeAttribute', 'content');
+  }
   for (const loads of [false, true]) {
     setAttributes(element, originals, loads);
     // After setting, because dropping a srcdoc loads the src, and a new type

@@ -313,6 +313,33 @@ describe('restore() on an element that loads something', () => {
     ).toEqual(['class', name]);
   });
 
+  it('puts a srcdoc back before the src it hides', () => {
+    expect(
+      restoredAttributes(
+        '<iframe src="about:blank#a" srcdoc="a"></iframe>',
+        '<iframe src="about:blank#b"></iframe>'
+      )
+    ).toEqual(['srcdoc', 'src']);
+  });
+
+  it('never pairs a refresh with the content of another meta', () => {
+    const text = '<meta name="description" content="0;url=/a">';
+    const refresh = '<meta http-equiv="refresh" content="600">';
+
+    expect(restoredAttributes(text, refresh)).toEqual([
+      'content',
+      'name',
+      'http-equiv',
+      'content',
+    ]);
+    expect(restoredAttributes(refresh, text)).toEqual([
+      'content',
+      'http-equiv',
+      'name',
+      'content',
+    ]);
+  });
+
   it('puts the sandbox back before dropping a srcdoc that hides the src', () => {
     expect(
       restoredAttributes(
