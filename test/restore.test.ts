@@ -322,6 +322,19 @@ describe('restore() on an element that loads something', () => {
     ).toEqual(['srcdoc', 'src']);
   });
 
+  it.each(['sandbox', 'allow', 'allowfullscreen', 'csp', 'credentialless'])(
+    'loads a frame again when its %s changed, though its src did not',
+    (name) => {
+      const src = 'src="about:blank#a"';
+      expect(
+        restoredAttributes(
+          `<iframe ${src} ${name}="a"></iframe>`,
+          `<iframe ${src}></iframe>`
+        )
+      ).toEqual([name, 'src']);
+    }
+  );
+
   it('never pairs a refresh with the content of another meta', () => {
     const text = '<meta name="description" content="0;url=/a">';
     const refresh = '<meta http-equiv="refresh" content="600">';

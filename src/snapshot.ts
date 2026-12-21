@@ -25,6 +25,15 @@ const FIELDS = new Map<string, readonly string[]>([
  */
 const LOADING = ['srcdoc', 'src', 'srcset', 'href', 'data', 'content'];
 
+/** Attributes that apply to a frame's page only when it loads. */
+const FRAME_LIMITS = [
+  'sandbox',
+  'allow',
+  'allowfullscreen',
+  'csp',
+  'credentialless',
+];
+
 export function takeSnapshot(node: Node): Snapshot {
   const element = isElement(node) ? node : undefined;
   return {
@@ -104,13 +113,16 @@ function restoreAttributes(
   element: Element,
   originals: ReadonlyMap<string, Attr>
 ): void {
-  // A meta must not turn into a refresh while it has the target's content.
-  const content = attributesOf(element).get('content ')?.value;
-  if (content !== originals.get('content ')?.value) {
-    call(element, 'removeAttribute', 'content');
+  const current = attributesOf(element);
+  function changed(name: string): boolean {
+    const key = `${name} `;
+    return current.get(key)?.value !== originals.get(key)?.value;
   }
+  const reloads = FRAME_LIMITS.some(changed);
+  // A meta must not turn into a refresh while it has the target's content.
+  if (changed('content')) call(element, 'removeAttribute', 'content');
   for (const loads of [false, true]) {
-    setAttributes(element, originals, loads);
+    setAttributes(element, originals, loads, reloads);
     // After setting, because dropping a srcdoc loads the src, and a new type
     // can copy what was typed into the value attribute.
     for (const [key, attribute] of attributesOf(element)) {
@@ -125,12 +137,14 @@ function restoreAttributes(
 function setAttributes(
   element: Element,
   originals: ReadonlyMap<string, Attr>,
-  loads: boolean
+  loads: boolean,
+  reloads: boolean
 ): void {
   const current = attributesOf(element);
   for (const [key, original] of originals) {
     if (isLoading(original) !== loads) continue;
-    if (current.get(key)?.value === original.value) continue;
+    const isSame = current.get(key)?.value === original.value;
+    if (isSame && !(loads && reloads)) continue;
     // Not setAttribute(), which rejects some names the parser allows. A copy,
     // so a later morph can't change the snapshot.
     call(element, 'setAttributeNodeNS', copyAttribute(original));
