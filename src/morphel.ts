@@ -1,4 +1,5 @@
 import morphdom from 'morphdom';
+import { restoreSnapshot, takeSnapshot, type Snapshot } from './snapshot.ts';
 
 /** The options `morph()` passes on to morphdom. */
 export interface MorphOptions {
@@ -22,14 +23,13 @@ export class Morphel<T extends Element = Element> {
   /** The original element, which `restore()` puts back. */
   readonly element: T;
 
-  originalHTML?: string;
-
+  readonly #original: Snapshot;
   #current: ChildNode;
 
   constructor(element: T) {
     this.element = element;
     this.#current = element;
-    this.originalHTML = element.outerHTML;
+    this.#original = takeSnapshot(element);
   }
 
   /** The node now in place of the element: another one after a tag change. */
@@ -50,9 +50,7 @@ export class Morphel<T extends Element = Element> {
       this.#current.replaceWith(this.element);
       this.#current = this.element;
     }
-    if (this.originalHTML !== undefined && this.originalHTML !== '') {
-      morphdom(this.element, this.originalHTML);
-    }
+    restoreSnapshot(this.#original);
     return this;
   }
 }

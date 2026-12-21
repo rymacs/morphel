@@ -1,0 +1,97 @@
+/** A node and everything needed to put it back the way it was. */
+export interface Snapshot {
+  readonly node: Node;
+  readonly value: string | null;
+  readonly attributes: readonly Attr[];
+  readonly children: readonly Snapshot[];
+  readonly fields: readonly (readonly [name: string, value: unknown])[];
+}
+
+/** What a user changes in a form field, which no attribute or child shows. */
+const FIELDS: Partial<Record<string, readonly string[]>> = {
+  input: ['value', 'checked'],
+  textarea: ['value'],
+  option: ['selected'],
+  select: ['selectedIndex'],
+};
+
+export function takeSnapshot(node: Node): Snapshot {
+  const element = isElement(node) ? node : undefined;
+  return {
+    node,
+    value: node.nodeValue,
+    attributes: Array.from(element?.attributes ?? [], copyAttribute),
+    children: Array.from(node.childNodes, takeSnapshot),
+    fields: element ? readFields(element) : [],
+  };
+}
+
+/** Changes only what differs, so untouched nodes never leave the page. */
+export function restoreSnapshot(snapshot: Snapshot): void {
+  const { node, value, attributes, children, fields } = snapshot;
+  if (node.nodeValue !== value) node.nodeValue = value;
+  if (isElement(node)) restoreAttributes(node, attributes);
+  restoreChildren(
+    node,
+    children.map((child) => child.node)
+  );
+  children.forEach(restoreSnapshot);
+  // Last, because a select's choice depends on its options and attributes.
+  for (const [name, field] of fields) {
+    if (Reflect.get(node, name) !== field) Reflect.set(node, name, field);
+  }
+}
+
+// Not instanceof, which fails for an element from an iframe.
+function isElement(node: Node): node is Element {
+  return node.nodeType === 1;
+}
+
+function copyAttribute(attribute: Attr): Attr {
+  return attribute.cloneNode() as Attr;
+}
+
+function readFields(element: Element): Snapshot['fields'] {
+  const names = FIELDS[element.localName] ?? [];
+  return names
+    .filter((name) => name !== 'value' || !isFileInput(element))
+    .map((name) => [name, Reflect.get(element, name)] as const);
+}
+
+// Setting the value of a file input throws unless it's empty.
+function isFileInput(element: Element): boolean {
+  return Reflect.get(element, 'type') === 'file';
+}
+
+function restoreAttributes(
+  element: Element,
+  attributes: readonly Attr[]
+): void {
+  for (const { namespaceURI, localName } of [...element.attributes]) {
+    const isOriginal = attributes.some(
+      (attribute) =>
+        attribute.localName === localName &&
+        attribute.namespaceURI === namespaceURI
+    );
+    if (!isOriginal) element.removeAttributeNS(namespaceURI, localName);
+  }
+  for (const attribute of attributes) {
+    const { namespaceURI, localName, value } = attribute;
+    if (element.getAttributeNS(namespaceURI, localName) !== value) {
+      // A copy, because setAttribute() rejects names the parser allows.
+      element.setAttributeNodeNS(copyAttribute(attribute));
+    }
+  }
+}
+
+function restoreChildren(parent: Node, children: readonly Node[]): void {
+  const originals = new Set(children);
+  for (const child of [...parent.childNodes]) {
+    if (!originals.has(child)) child.remove();
+  }
+  let next = parent.firstChild;
+  for (const child of children) {
+    if (child === next) next = next.nextSibling;
+    else parent.insertBefore(child, next);
+  }
+}

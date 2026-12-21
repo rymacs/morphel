@@ -2,13 +2,12 @@ import { Morphel } from '../src/index.ts';
 import { mount } from './helpers.ts';
 
 describe('Morphel', () => {
-  it('keeps the element and its original html', () => {
+  it('keeps the element', () => {
     const element = mount('<p class="foo">bar</p>');
     const morphel = new Morphel(element);
 
     expect(morphel.element).toBe(element);
     expect(morphel.el).toBe(element);
-    expect(morphel.originalHTML).toBe('<p class="foo">bar</p>');
   });
 
   it('morphs the element to new markup', () => {
@@ -28,16 +27,6 @@ describe('Morphel', () => {
       .restore();
 
     expect(element.outerHTML).toBe('<p class="foo">bar</p>');
-  });
-
-  it('restores nothing once the original html is cleared', () => {
-    const element = mount('<p class="foo">bar</p>');
-    const morphel = new Morphel(element).morph('<p class="foo">baz</p>');
-
-    morphel.originalHTML = '';
-    morphel.restore();
-
-    expect(element.outerHTML).toBe('<p class="foo">baz</p>');
   });
 
   it('restores <body> in place', () => {
