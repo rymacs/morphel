@@ -1,6 +1,6 @@
 import { Morphel, type MorphOptions } from './morphel.ts';
 
-export { Morphel };
+export { Morphel, type MorphOptions };
 
 export default function morphel(
   fromEl: Element,

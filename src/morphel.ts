@@ -1,18 +1,21 @@
 import morphdom from 'morphdom';
 
+/** The options `morph()` passes on to morphdom. */
 export interface MorphOptions {
-  childrenOnly?: boolean;
   getNodeKey?: (node: Node) => unknown;
+  onBeforeNodeAdded?: (node: Node) => false | Node;
+  onNodeAdded?: (node: Node) => void;
+  onBeforeElUpdated?: (fromEl: HTMLElement, toEl: HTMLElement) => boolean;
+  onElUpdated?: (el: HTMLElement) => void;
+  onBeforeNodeDiscarded?: (node: Node) => boolean;
+  onNodeDiscarded?: (node: Node) => void;
   onBeforeElChildrenUpdated?: (
     fromEl: HTMLElement,
     toEl: HTMLElement
   ) => boolean;
-  onBeforeElUpdated?: (fromEl: HTMLElement, toEl: HTMLElement) => boolean;
-  onBeforeNodeAdded?: (node: Node) => Node;
-  onBeforeNodeDiscarded?: (node: Node) => boolean;
-  onElUpdated?: (el: HTMLElement) => void;
-  onNodeAdded?: (node: Node) => Node;
-  onNodeDiscarded?: (node: Node) => void;
+  skipFromChildren?: (fromEl: HTMLElement) => boolean;
+  addChild?: (parent: HTMLElement, child: HTMLElement) => void;
+  childrenOnly?: boolean;
 }
 
 export class Morphel<T extends Element = Element> {

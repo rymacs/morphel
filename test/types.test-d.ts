@@ -1,4 +1,5 @@
-import morphel, { Morphel } from 'morphel';
+import type morphdom from 'morphdom';
+import morphel, { Morphel, type MorphOptions } from 'morphel';
 
 declare const div: HTMLDivElement;
 
@@ -29,5 +30,15 @@ describe('Morphel', () => {
   it('chains morph() and restore()', () => {
     expectTypeOf(instance.morph('<p></p>')).toEqualTypeOf(instance);
     expectTypeOf(instance.restore()).toEqualTypeOf(instance);
+  });
+});
+
+describe('MorphOptions', () => {
+  it('matches the options morphdom takes', () => {
+    type MorphdomOptions = NonNullable<Parameters<typeof morphdom>[2]>;
+
+    expectTypeOf<keyof MorphOptions>().toEqualTypeOf<keyof MorphdomOptions>();
+    expectTypeOf<MorphOptions>().toExtend<MorphdomOptions>();
+    expectTypeOf<MorphdomOptions>().toExtend<MorphOptions>();
   });
 });
