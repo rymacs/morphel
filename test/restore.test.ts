@@ -125,6 +125,36 @@ describe('restore()', () => {
   });
 });
 
+describe('restore() on an iframe', () => {
+  /** The attributes `restore()` changes, in order. */
+  function restoredAttributes(original: string, target: string) {
+    const frame = mount(original);
+    const morphel = new Morphel(frame).morph(target);
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(frame, { attributes: true });
+    morphel.restore();
+    return observer.takeRecords().map((record) => record.attributeName);
+  }
+
+  it('puts the sandbox back before the page it holds', () => {
+    expect(
+      restoredAttributes(
+        '<iframe src="about:blank#a" sandbox></iframe>',
+        '<iframe></iframe>'
+      )
+    ).toEqual(['sandbox', 'src']);
+  });
+
+  it('puts the sandbox back before dropping a srcdoc that hides the src', () => {
+    expect(
+      restoredAttributes(
+        '<iframe src="about:blank#a" sandbox></iframe>',
+        '<iframe src="about:blank#b" srcdoc="b"></iframe>'
+      )
+    ).toEqual(['sandbox', 'src', 'srcdoc']);
+  });
+});
+
 describe('restore() on form fields', () => {
   it('puts back typed text and ticked boxes', () => {
     const form = mount('<form><input value="a"><input type="checkbox"></form>');

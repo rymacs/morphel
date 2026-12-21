@@ -15,6 +15,9 @@ const FIELDS: Partial<Record<string, readonly string[]>> = {
   select: ['selectedIndex'],
 };
 
+/** Attributes that make an element load something. */
+const LOADING = new Set(['src', 'srcdoc', 'srcset', 'href', 'data']);
+
 export function takeSnapshot(node: Node): Snapshot {
   const element = isElement(node) ? node : undefined;
   return {
@@ -67,14 +70,22 @@ function restoreAttributes(
   element: Element,
   attributes: readonly Attr[]
 ): void {
-  for (const { namespaceURI, localName } of [...element.attributes]) {
-    const isOriginal = attributes.some(
-      (attribute) =>
-        attribute.localName === localName &&
-        attribute.namespaceURI === namespaceURI
+  // What loads a page goes last, so an iframe's sandbox applies to it.
+  for (const loads of [false, true]) {
+    setAttributes(
+      element,
+      attributes.filter((attribute) => isLoading(attribute) === loads)
     );
-    if (!isOriginal) element.removeAttributeNS(namespaceURI, localName);
+    // After setting, because dropping a srcdoc loads the src.
+    for (const attribute of [...element.attributes]) {
+      if (isLoading(attribute) === loads && !includes(attributes, attribute)) {
+        element.removeAttributeNS(attribute.namespaceURI, attribute.localName);
+      }
+    }
   }
+}
+
+function setAttributes(element: Element, attributes: readonly Attr[]): void {
   for (const attribute of attributes) {
     const { namespaceURI, localName, value } = attribute;
     if (element.getAttributeNS(namespaceURI, localName) !== value) {
@@ -82,6 +93,18 @@ function restoreAttributes(
       element.setAttributeNodeNS(copyAttribute(attribute));
     }
   }
+}
+
+function isLoading({ localName }: Attr): boolean {
+  return LOADING.has(localName);
+}
+
+function includes(attributes: readonly Attr[], other: Attr): boolean {
+  return attributes.some(
+    (attribute) =>
+      attribute.localName === other.localName &&
+      attribute.namespaceURI === other.namespaceURI
+  );
 }
 
 function restoreChildren(parent: Node, children: readonly Node[]): void {
