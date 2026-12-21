@@ -17,7 +17,7 @@
     "build": "tsdx build",
     "commit": "cz",
     "lint": "tsdx lint",
-    "prepare": "husky install && tsdx build",
+    "prepare": "tsdx build",
     "push": "git push --follow-tags",
     "release": "standard-version",
     "size": "size-limit",
@@ -34,7 +34,6 @@
     "@types/jest": "^29.5.1",
     "commitizen": "^4.3.0",
     "cz-conventional-changelog": "^3.3.0",
-    "husky": "^8.0.3",
     "jest": "^29.5.0",
     "jest-environment-jsdom": "^29.5.0",
     "size-limit": "^8.2.4",
@@ -43,11 +42,6 @@
     "tsdx": "^0.14.1",
     "tslib": "^2.5.2",
     "typescript": "^5.0.4"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "tsdx lint"
-    }
   },
   "prettier": {
     "printWidth": 80,
